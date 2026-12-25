@@ -168,7 +168,9 @@ namespace Shaffuru.GameLogic {
 			isBossSwitch = true;
 
 			// Same wrapper as fail-skip: dissolve whatever is left in flight, pause for the
-			// transition duration, then load and switch to the boss song
+			// transition duration, then load and switch to the boss song. If the boss song fails
+			// to load, the wrapper's finally clears isBossSwitchPending and the session ends as
+			// usual (the failed song stays failed)
 			_ = SwitchAfterFail(bossSong);
 			return true;
 		}
