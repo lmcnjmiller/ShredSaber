@@ -57,6 +57,11 @@ namespace Shaffuru {
 		public List<string> failed_songs = new List<string>();
 		// Per-song completion stats (keyed by normalized level id), persisted across sessions
 		public Dictionary<string, SongPerformanceStats> song_performance = new Dictionary<string, SongPerformanceStats>();
+		// Testing toggle: turning it off stops recording song outcomes - fails and clears no
+		// longer touch the failed-songs tier or the completion stats above (existing data is
+		// left alone, session logic like fail-skipping is unaffected). Defaults to on so the
+		// current behavior is preserved
+		public bool record_performance = true;
 
 		public bool chat_request_enabled = true;
 		public bool chat_request_show_name = true;

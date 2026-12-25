@@ -48,12 +48,24 @@ namespace Shaffuru.AppLogic {
 
 		public void Add(ShaffuruSong song) => _list.Add(song);
 
+		// The "Record performance data" testing toggle (Config.record_performance, default on):
+		// when it is off, outcomes are not recorded at all - neither the failed tier nor the
+		// persisted completion stats are touched. A null Config.Instance counts as enabled so
+		// the pre-toggle behavior is preserved
+		bool RecordingEnabled => Config.Instance == null || Config.Instance.record_performance;
+
 		internal void MarkFailed(string levelId) {
+			if(!RecordingEnabled)
+				return;
+
 			_failedLevelIds.Add(MapUtil.GetLevelIdWithoutUniquenessAddition(levelId));
 			BumpStat(levelId, true);
 		}
 
 		internal void RecordCleared(string levelId) {
+			if(!RecordingEnabled)
+				return;
+
 			_failedLevelIds.Remove(MapUtil.GetLevelIdWithoutUniquenessAddition(levelId));
 			BumpStat(levelId, false);
 		}

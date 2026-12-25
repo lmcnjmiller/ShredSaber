@@ -88,6 +88,9 @@
 					<toggle-setting value='performance_ordering_enabled' text='Order songs by performance' apply-on-change='true'
 						hover-hint='Songs are weighted by their completion rate across sessions - songs you clear get replayed earlier; songs you failed are only replayed after every other song was played until you clear them again'
 					/>
+					<toggle-setting value='record_performance' text='Record performance data' apply-on-change='true'
+						hover-hint='Testing: when turned off, failed and cleared songs are not recorded - the failed-songs tier and completion rates are not updated and nothing is saved. Existing data is not affected and session features (fail-skipping, Final Boss) keep working'
+					/>
 				</macro.as-host>
 				<horizontal pad-top='5' preferred-height='10'>
 					<button on-click='ClearQueue' text='Clear queue, history + performance data'
