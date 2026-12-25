@@ -17,9 +17,7 @@ namespace Shaffuru.Installers {
 			Container.BindInterfacesAndSelfTo<MapPool>().AsSingle();
 			Container.Bind<SongQueue>().AsSingle();
 
-			if(IPA.Loader.PluginManager.GetPluginFromId("CatCore") != null) {
-				Container.BindInterfacesAndSelfTo<CatCoreSource>().AsSingle();
-			} else if(IPA.Loader.PluginManager.GetPluginFromId("ChatPlexSDK_BS") != null) {
+			if(IPA.Loader.PluginManager.GetPluginFromId("ChatPlexSDK_BS") != null) {
 				Container.BindInterfacesAndSelfTo<ChatPlexSource>().AsSingle();
 			} else if(IPA.Loader.PluginManager.GetPluginFromId("ChatCore") != null) {
 				Container.BindInterfacesAndSelfTo<ChatCoreSource>().AsSingle();

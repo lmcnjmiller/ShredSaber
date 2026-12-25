@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Threading.Tasks;
 using HarmonyLib;
@@ -54,6 +55,15 @@ namespace Shaffuru.GameLogic {
 		// Read by LetCurrentSongFinish to not record a clear when a fail raced with the song ending
 		internal bool currentSongFailed = false;
 
+		// Final boss mode (see TryStartFinalBoss): set while the boss switch is initiating /
+		// loading - LetCurrentSongFinish keeps deferring the session end until the boss song is
+		// scheduled, or the load failed and the session ends as usual
+		public volatile bool isBossSwitchPending;
+		// True while the switch that is about to fire switchedToNewSong is the final boss switch -
+		// read by SongSplash (the event can fire off the main thread). Cleared whenever a normal
+		// switch is initiated.
+		public volatile bool isBossSwitch;
+
 		public event Action<ShaffuruSong, LoadedDifficultyBeatmap, IReadonlyBeatmapData> switchedToNewSong;
 
 		public async void Tick() {
@@ -67,6 +77,7 @@ namespace Shaffuru.GameLogic {
 				return;
 
 			isExecutingSwitch = true;
+			isBossSwitch = false;
 
 			var queuedSong = songQueueManager.GetNextSong();
 
@@ -108,6 +119,7 @@ namespace Shaffuru.GameLogic {
 				return false;
 
 			isExecutingSwitch = true;
+			isBossSwitch = false;
 			_ = SwitchAfterFail(queuedSong);
 			return true;
 		}
@@ -126,11 +138,70 @@ namespace Shaffuru.GameLogic {
 
 				await SwitchToNewSong(song);
 			} catch (Exception ex) {
-				Plugin.Log.Error("Failed to switch to the next song after a fail:");
+				Plugin.Log.Error("Failed to switch to the next song:");
 				Plugin.Log.Error(ex);
 			} finally {
 				isExecutingSwitch = false;
+				isBossSwitchPending = false;
 			}
+		}
+
+		/// <summary>
+		/// Final boss mode: initiate a switch to one of the players failed songs as the final boss -
+		/// called by LetCurrentSongFinish at the moment the session would otherwise end (timer ran
+		/// out, last song finished). Returns whether the boss switch was initiated; false when no
+		/// failed song is available, in which case the session ends as usual.
+		/// </summary>
+		public bool TryStartFinalBoss() {
+			if(isExecutingSwitch || beatmapSwitcher.isSwitching)
+				return false;
+
+			var bossSong = PickFinalBossSong();
+
+			if(bossSong == null)
+				return false;
+
+			Plugin.Log.Info(string.Format("Final boss: playing {0} ({1}) as the final boss", bossSong.levelId, (BeatmapDifficulty)bossSong.diffIndex));
+
+			isExecutingSwitch = true;
+			isBossSwitchPending = true;
+			isBossSwitch = true;
+
+			// Same wrapper as fail-skip: dissolve whatever is left in flight, pause for the
+			// transition duration, then load and switch to the boss song
+			_ = SwitchAfterFail(bossSong);
+			return true;
+		}
+
+		/// <summary>
+		/// Picks one of the failed songs (persisted failed tier) that is still in the current map
+		/// pool at random - the final boss candidate. Null when there is none.
+		/// </summary>
+		ShaffuruSong PickFinalBossSong() {
+			if(mapPool.filteredLevels == null)
+				return null;
+
+			List<MapPool.ValidSong> candidates = null;
+
+			try {
+				foreach(var fl in mapPool.filteredLevels) {
+					if(!playedSongList.IsFailed(fl.level.levelID))
+						continue;
+
+					candidates ??= new List<MapPool.ValidSong>();
+					candidates.Add(fl);
+				}
+			} catch(InvalidOperationException) {
+				// A background download job completed mid-enumeration and mutated the list -
+				// same race as everywhere else that iterates filteredLevels
+				return null;
+			}
+
+			if(candidates == null || candidates.Count == 0)
+				return null;
+
+			var l = candidates[rngSource.Value.Next(candidates.Count)];
+			return new ShaffuruSong(l.level.levelID, l.GetRandomValidDiff());
 		}
 
 		/// <summary>

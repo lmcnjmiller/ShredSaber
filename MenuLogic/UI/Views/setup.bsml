@@ -30,7 +30,7 @@
 		</tab>
 		<tab tags='tabs' tab-name='Chat Commands'>
 			<modifier-container child-expand-width='true' horizontal-fit='PreferredSize' child-control-height='true'>
-				<text text='You need to have CatCore or ChatCore installed and configured for Chat Commands to work!' color='grey' font-size='3.5' align='Center'/>
+				<text text='You need to have ChatCore or ChatPlex (BS+) installed and configured for Chat Commands to work!' color='grey' font-size='3.5' align='Center'/>
 
 				<macro.as-host host='config'>
 					<!--<toggle-setting value='chat_currentmap_enabled' text='Allow Getting current song (!chaoslink)' apply-on-change='true'/>-->
@@ -110,6 +110,9 @@
 					/>
 					<toggle-setting value='show_song_splash' text='Show next-song title splash' apply-on-change='true'
 						hover-hint='Briefly shows the title of the incoming song in front of you whenever a new song switches in (also after skipping a failed song)'
+					/>
+					<toggle-setting value='final_boss_mode' text='Final Boss mode' apply-on-change='true'
+						hover-hint='When your picked duration runs out and the last song finished, play one of your failed songs as a final boss battle instead of ending the session - announced with a BOSS BATTLE splash. If no failed song is available the session ends as usual, and failing the boss song ends the session too'
 					/>
 				</macro.as-host>
 				<text color="#EEC" font-size="4" align="Center" word-wrapping="true"

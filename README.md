@@ -12,6 +12,7 @@ Endless Mode evolved. You pick a duration to play for and it keeps feeding you s
 - You can order the song selection by your performance (Queue settings) - every song tracks its completion rate across sessions: songs you clear get replayed earlier, songs you failed are only replayed after every other song was played until you clear them again (the "Clear queue" button resets all performance data)
 - You can show a floating session info panel to the right of your player during a session (Misc settings) - current song, song + session timers, approximate end time, the pick-weight ranking and recently played songs
 - You can show a brief title splash in front of your player whenever a new song switches in (Misc settings) - song name, author and difficulty
+- You can enable Final Boss mode (Misc settings) - when the session timer runs out and the last song finished, a BOSS BATTLE splash announces one of your failed songs as a final boss battle instead of ending the session. Beat it and the session ends, fail it and you are done for (if you have no failed songs, the session ends as usual)
 - You can accept requests from Twitch chat for songs to be played, and if you want to, even allow a specific difficulty (And Start time) to be requested - The request still has to match your configured filters.
 - Compatible with JDFixer / NJSFixer preferences. Ideally you should set those up so you dont play with the same JD on slow and fast songs
 - People can request maps that you don't have downloaded ***and they will be downloaded and queued while you are playing!***
@@ -29,7 +30,7 @@ For now - **Make sure to not use any mods that disable score submission** as tha
 - **SiraUtil**
 - **BeatSaberMarkupLanguage**
 - **SongDetailsCache**
-- **CatCore** or **BS+ / ChatPlex** (Optional, only needed if you want Chat requests to work)
+- **ChatCore** or **BS+ / ChatPlex** (Optional, only needed if you want Chat requests to work)
 - **BeatSaberPlaylistsLib** (Optional, only needed for playlist filtering)
 
 ## How to Play
@@ -41,7 +42,7 @@ Click the Shaffuru Mod Button in the Main Menu, configure the Settings as you pl
 As mentioned before, this can be used completely offline, but if you are streaming and want to take song requests from chat theres a builtin queue.
 Songs can be requested with `!sr [bsr id] ([Difficulty]) ([Time])`. Difficulty and Time are both optional and are ignored if not permitted to be picked, so examples on how to queue a Song would be `!sr 25f ExpertPlus 4:20`, `!sr 25f 3:20` or just `!sr 25f`. Depending on the settings, difficulty and start time are automatically / randomly picked if not explicity given.
 
-For these to work, as mentioned before, you need to have CatCore installed and setup. Additionally, songs that are requested must currently already be downloaded.
+For these to work, as mentioned before, you need to have ChatCore installed and setup. Additionally, songs that are requested must currently already be downloaded.
 
 ## Multiplayer
 

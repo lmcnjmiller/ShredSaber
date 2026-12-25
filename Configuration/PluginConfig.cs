@@ -90,6 +90,9 @@ namespace Shaffuru {
 		public bool show_session_info = false;
 		// Brief title splash in front of the player when a new song switches in
 		public bool show_song_splash = false;
+		// Final Boss mode: when the session timer runs out, play one of the failed songs
+		// as a final boss battle instead of ending the session
+		public bool final_boss_mode = false;
 
 
 		void Sanitize() {

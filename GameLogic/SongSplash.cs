@@ -13,6 +13,9 @@ namespace Shaffuru.GameLogic {
 	/// briefly shows the song's title on a floating screen in front of the player.
 	/// Rendered like the session info panel (Enhancements-style FloatingScreen + BSML view,
 	/// SongSplashView), just placed in front instead of to the right.
+	/// Also carries the Final Boss mode announcement: the boss switch shows "BOSS BATTLE"
+	/// (plus the failed song the player is about to face) instead of the normal title - that
+	/// splash belongs to final_boss_mode and is shown regardless of the title splash toggle.
 	/// Bound per session in GameInstaller.IngameInstaller and destroyed with the scene.
 	/// </summary>
 	class SongSplash : ITickable, IDisposable {
@@ -29,16 +32,21 @@ namespace Shaffuru.GameLogic {
 		const float HeightOffset = 0.9f;
 		// How long the splash stays up after a song switched in
 		const float ShowDuration = 4f;
+		// The boss announcement gets a bigger title and stays up until the boss song is under
+		// way - the transition places the first notes ~reactionTime/2 into itself
+		const float BossTitleFontSize = 4.5f;
 		const int MaxTitleLength = 42;
 		const int MaxSubtitleLength = 60;
 
 		sealed class SplashContent {
 			public readonly string title;
 			public readonly string subtitle;
+			public readonly bool isBoss;
 
-			public SplashContent(string title, string subtitle) {
+			public SplashContent(string title, string subtitle, bool isBoss = false) {
 				this.title = title;
 				this.subtitle = subtitle;
+				this.isBoss = isBoss;
 			}
 		}
 
@@ -56,6 +64,7 @@ namespace Shaffuru.GameLogic {
 		float _nextFontRetry;
 		int _fontResolveAttempts;
 		bool _giveUpOnFont;
+		bool _bossSplashShowing;
 
 		public SongSplash(QueueProcessor queueProcessor) {
 			this.queueProcessor = queueProcessor;
@@ -64,26 +73,53 @@ namespace Shaffuru.GameLogic {
 
 		void OnSwitched(ShaffuruSong song, LoadedDifficultyBeatmap beatmap, IReadonlyBeatmapData beatmapData) {
 			var level = beatmap?.level;
-			var title = level != null ? level.songName : song.levelId;
-			var subtitle = level != null && !string.IsNullOrEmpty(level.songAuthorName)
-				? level.songAuthorName + " - " + beatmap.difficulty
-				: beatmap?.difficulty.ToString() ?? string.Empty;
+			var isBoss = queueProcessor.isBossSwitch;
 
-			_pendingSplash = new SplashContent(title, subtitle);
+			string title;
+			string subtitle;
+
+			if(isBoss) {
+				// Final boss: the BOSS BATTLE announcement replaces the normal title splash and
+				// names the failed song the player is about to face
+				title = "BOSS BATTLE";
+				var songName = level != null ? level.songName : song.levelId;
+
+				subtitle = level != null && !string.IsNullOrEmpty(level.songAuthorName)
+					? songName + " - " + level.songAuthorName + " - " + beatmap.difficulty
+					: songName;
+			} else {
+				title = level != null ? level.songName : song.levelId;
+				subtitle = level != null && !string.IsNullOrEmpty(level.songAuthorName)
+					? level.songAuthorName + " - " + beatmap.difficulty
+					: beatmap?.difficulty.ToString() ?? string.Empty;
+			}
+
+			_pendingSplash = new SplashContent(title, subtitle, isBoss);
 		}
 
 		public void Tick() {
-			if(!Config.Instance.show_song_splash) {
-				_pendingSplash = null;
-				_showUntil = -1f;
+			var toggleOn = Config.Instance.show_song_splash;
+			var pending = _pendingSplash;
 
-				if(_screen != null && _screen.gameObject.activeSelf)
-					_screen.gameObject.SetActive(false);
+			if(!toggleOn) {
+				// The optional title splash is off - discard normal pending splashes. The boss
+				// announcement belongs to Final Boss mode and is shown regardless of this toggle.
+				if(pending != null && !pending.isBoss)
+					_pendingSplash = null;
 
-				return;
+				pending = _pendingSplash;
+
+				if(pending == null && !_bossSplashShowing) {
+					_showUntil = -1f;
+
+					if(_screen != null && _screen.gameObject.activeSelf)
+						_screen.gameObject.SetActive(false);
+
+					return;
+				}
 			}
 
-			var pending = _pendingSplash;
+			var pendingBoss = pending != null && pending.isBoss;
 
 			if(pending != null) {
 				if(_giveUpOnFont) {
@@ -96,10 +132,17 @@ namespace Shaffuru.GameLogic {
 							// Camera not found yet - keep the splash pending, retry next tick
 						} else {
 							_pendingSplash = null;
+							_bossSplashShowing = pendingBoss;
 							_view.Title = Truncate(pending.title, MaxTitleLength);
 							_view.Subtitle = Truncate(pending.subtitle, MaxSubtitleLength);
+							// The font size is a UIValue binding - setting it re-scales the title
+							_view.TitleSize = pendingBoss ? BossTitleFontSize : TitleFontSize;
 							_screen.gameObject.SetActive(true);
-							_showUntil = Time.time + ShowDuration;
+							// The boss splash stays up until the boss song is under way - the
+							// transition places the first notes ~reactionTime/2 into itself
+							_showUntil = Time.time + (pendingBoss
+								? Mathf.Max(ShowDuration, Config.Instance.transition_reactionTime * 0.5f + 2f)
+								: ShowDuration);
 						}
 					}
 
@@ -107,6 +150,7 @@ namespace Shaffuru.GameLogic {
 				}
 			} else if(_showUntil > 0f && Time.time >= _showUntil) {
 				_showUntil = -1f;
+				_bossSplashShowing = false;
 
 				if(_screen != null && _screen.gameObject.activeSelf)
 					_screen.gameObject.SetActive(false);

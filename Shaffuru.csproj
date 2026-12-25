@@ -82,9 +82,6 @@
     <Reference Include="BSML">
       <HintPath>$(BeatSaberDir)\Plugins\BSML.dll</HintPath>
     </Reference>
-    <Reference Include="CatCore">
-      <HintPath>$(BeatSaberDir)\Libs\CatCore.dll</HintPath>
-    </Reference>
     <Reference Include="ChatCore">
       <HintPath>Refs\ChatCore.dll</HintPath>
     </Reference>

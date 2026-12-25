@@ -14,7 +14,6 @@
     },
     "loadAfter": [
         "SongCore",
-        "MappingExtensions",
-        "CatCore"
+        "MappingExtensions"
     ]
 }

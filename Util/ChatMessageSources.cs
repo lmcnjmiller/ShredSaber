@@ -1,8 +1,4 @@
 ﻿using System;
-using CatCore;
-using CatCore.Models.Twitch;
-using CatCore.Models.Twitch.IRC;
-using CatCore.Services.Twitch.Interfaces;
 using ChatCore;
 using ChatCore.Interfaces;
 using ChatCore.Services.Twitch;
@@ -40,32 +36,6 @@ namespace Shaffuru.Util {
 		}
 
 		~ChatCoreSource() => Dispose();
-		public void Dispose() => twitch.OnTextMessageReceived -= Twitch_OnTextMessageReceived;
-	}
-
-	class CatCoreSource : IChatMessageSource {
-		public event IChatMessageSource.IncomingChatMessage OnTextMessageReceived;
-
-		static CatCoreInstance catCore;
-		static ITwitchService twitch;
-
-		CatCoreSource() {
-			catCore ??= CatCoreInstance.Create();
-
-			twitch ??= catCore.RunTwitchServices();
-
-			twitch.OnTextMessageReceived += Twitch_OnTextMessageReceived;
-		}
-
-		private void Twitch_OnTextMessageReceived(ITwitchService _, TwitchMessage msg) {
-			OnTextMessageReceived?.Invoke(msg.Sender.UserName, msg.Message, msg.Channel);
-		}
-
-		public void SendChatMessage(string message, object channel) {
-			((TwitchChannel)channel).SendMessage(message);
-		}
-
-		~CatCoreSource() => Dispose();
 		public void Dispose() => twitch.OnTextMessageReceived -= Twitch_OnTextMessageReceived;
 	}
 
