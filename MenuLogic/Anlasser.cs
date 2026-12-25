@@ -92,7 +92,7 @@ namespace Shaffuru.MenuLogic {
 				0,
 				false,
 				$"{LevelIdPrefix}{lengthSeconds}",
-				$"Shaffuru ({lengthSeconds / 60} Minutes)",
+				$"Nicks Mod ({lengthSeconds / 60} Minutes)",
 				"",
 				"Kinsi55",
 				new[] { "Kinsi55" },
@@ -143,7 +143,7 @@ namespace Shaffuru.MenuLogic {
 			});
 
 			menuTransitionsHelper.StartStandardLevel(
-				"Shaffuru",
+				"Nicks Mod",
 				new BeatmapKey(beatmapLevel.levelID, standardCharacteristic, BeatmapDifficulty.ExpertPlus),
 				beatmapLevel,
 				beatmapLevelData,

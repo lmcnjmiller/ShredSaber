@@ -18,7 +18,7 @@ namespace Shaffuru.MenuLogic.UI {
 
 		protected override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
 			if(firstActivation) {
-				SetTitle("Shaffuru Setup");
+				SetTitle("Nicks Mod Setup");
 				showBackButton = true;
 
 				anlasser.finishedOrFailedCallback += ShowResultView;
@@ -57,7 +57,7 @@ namespace Shaffuru.MenuLogic.UI {
 		}
 
 		private void Resultui_closed() {
-			SetTitle("Shaffuru Setup");
+			SetTitle("Nicks Mod Setup");
 			ProvideInitialViewControllers(ui, gameplaySetupViewController);
 			ReopenHack();
 		}
@@ -81,7 +81,7 @@ namespace Shaffuru.MenuLogic.UI {
 		}
 
 		public void ShowResultView(LevelCompletionResults levelCompletionResults) {
-			SetTitle("Shaffuru Result");
+			SetTitle("Nicks Mod Result");
 			resultui.Setup(levelCompletionResults, playedSongList);
 			ProvideInitialViewControllers(resultui);
 			ReopenHack();
@@ -91,7 +91,7 @@ namespace Shaffuru.MenuLogic.UI {
 
 		public void Initialize() {
 			if(instance == null)
-				MenuButtons.Instance.RegisterButton(new MenuButton("Shaffuru", " iufrkjedsfios", () => {
+				MenuButtons.Instance.RegisterButton(new MenuButton("Nicks Mod", " iufrkjedsfios", () => {
 					instance.gameplaySetupViewController.Setup(true, true, true, false, PlayerSettingsPanelController.PlayerSettingsPanelLayout.Singleplayer);
 					instance.ShowSetupView();
 				}, true));

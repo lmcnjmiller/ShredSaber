@@ -25,6 +25,11 @@ namespace Shaffuru.GameLogic {
 			this.audioTimeSyncController = audioTimeSyncController;
 			audioSource = audioTimeSyncController._audioSource;
 
+			// Loop the (silent) session clip: the audio clock has to keep running past the clip's end
+			// so the currently playing song can finish - the session end is deferred until then
+			// (see LetCurrentSongFinish)
+			audioSource.loop = true;
+
 			audioTimeWrapper.SetAudioSource(this);
 		}
 

@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using ProtoBuf;
+using Shaffuru.Util;
 
 namespace Shaffuru.AppLogic {
 	[ProtoContract(SkipConstructor = true)]
@@ -39,8 +40,75 @@ namespace Shaffuru.AppLogic {
 	}
 
 	class PlayedSongList : ShaffuruSongList {
+		// Mirrors Config.failed_songs - persists across sessions until a song gets cleared again
+		// or the performance data is reset via the "Clear queue" button
+		readonly HashSet<string> _failedLevelIds = new HashSet<string>(Config.Instance?.failed_songs ?? Enumerable.Empty<string>());
+
 		public void Clear() => _list.Clear();
 
 		public void Add(ShaffuruSong song) => _list.Add(song);
+
+		internal void MarkFailed(string levelId) {
+			_failedLevelIds.Add(MapUtil.GetLevelIdWithoutUniquenessAddition(levelId));
+			BumpStat(levelId, true);
+		}
+
+		internal void RecordCleared(string levelId) {
+			_failedLevelIds.Remove(MapUtil.GetLevelIdWithoutUniquenessAddition(levelId));
+			BumpStat(levelId, false);
+		}
+
+		internal bool IsFailed(string levelId) => _failedLevelIds.Contains(MapUtil.GetLevelIdWithoutUniquenessAddition(levelId));
+
+		/// <summary>
+		/// Completion rate (clears / (clears + fails)) across sessions, or -1f if the song has no recorded outcomes yet
+		/// </summary>
+		internal float GetCompletionRate(string levelId) {
+			if(Config.Instance == null)
+				return -1f;
+
+			if(!Config.Instance.song_performance.TryGetValue(MapUtil.GetLevelIdWithoutUniquenessAddition(levelId), out var stats))
+				return -1f;
+
+			var total = stats.clears + stats.fails;
+			return total == 0 ? -1f : (float)stats.clears / total;
+		}
+
+		public void ResetPerformanceData() {
+			_failedLevelIds.Clear();
+
+			if(Config.Instance != null)
+				Config.Instance.song_performance.Clear();
+
+			SaveFailed();
+		}
+
+		void BumpStat(string levelId, bool failed) {
+			if(Config.Instance == null)
+				return;
+
+			var id = MapUtil.GetLevelIdWithoutUniquenessAddition(levelId);
+
+			if(!Config.Instance.song_performance.TryGetValue(id, out var stats)) {
+				stats = new SongPerformanceStats();
+				Config.Instance.song_performance[id] = stats;
+			}
+
+			if(failed)
+				stats.fails++;
+			else
+				stats.clears++;
+
+			Config.Instance.failed_songs = _failedLevelIds.ToList();
+			Config.Instance.Save();
+		}
+
+		void SaveFailed() {
+			if(Config.Instance == null)
+				return;
+
+			Config.Instance.failed_songs = _failedLevelIds.ToList();
+			Config.Instance.Save();
+		}
 	}
 }

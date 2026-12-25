@@ -31,6 +31,9 @@ namespace Shaffuru.Installers {
 			Container.BindInterfacesAndSelfTo<FreezeDissolvingNjs>().AsSingle();
 			Container.BindInterfacesTo<BeatmapObjectDissolver>().AsSingle().NonLazy();
 			Container.BindInterfacesAndSelfTo<BeatmapSwitcher>().AsSingle();
+			Container.BindInterfacesTo<SkipFailedSong>().AsSingle();
+			Container.BindInterfacesTo<LetCurrentSongFinish>().AsSingle();
+			Container.BindInterfacesTo<SessionInfoPanel>().AsSingle().NonLazy();
 		}
 
 		public void CoreInstaller() {

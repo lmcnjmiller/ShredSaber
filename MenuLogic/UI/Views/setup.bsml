@@ -55,11 +55,14 @@
 		<tab tags='tabs' tab-name='Map Transition'>
 			<modifier-container child-expand-width='true' horizontal-fit='PreferredSize'>
 				<macro.as-host host='config'>
-					<slider-setting value='transition_reactionTime' text='Transition duration (Seconds)' word-wrapping='false' min='0.3' max='1.0' increment='0.01' apply-on-change='true'
-						hover-hint='How long should the transition from one song to another be?'
+					<slider-setting value='transition_reactionTime' text='Transition duration (Seconds)' word-wrapping='false' min='0.3' max='10' increment='0.01' apply-on-change='true'
+						hover-hint='How long should the transition from one song to another be? Longer values give more breathing room - the first notes of the next song arrive later'
 					/>
 					<slider-setting value='transition_gracePeriod' text='Transition grace period (Seconds)' word-wrapping='false' min='0.0' max='1.2' increment='0.01' apply-on-change='true'
 						hover-hint='Amount of seconds that you cant lose health in when the map switches'
+					/>
+					<toggle-setting value='skip_failed_song' text='Skip songs you fail' apply-on-change='true'
+						hover-hint='When you fail (energy reaches 0), skip to the next song instead of ending the session. If no song is available the session ends as usual'
 					/>
 					<toggle-setting value='jumpcut_enabled' text='Enable Jumpcut (Aka "Chaosmod")' apply-on-change='true'
 						hover-hint='Starts / Ends songs at random positions of the song instead of playing the entire song'
@@ -82,9 +85,14 @@
 					<slider-setting value='queue_requeueLimit' text='History size' integer-only='true' min='0' max='69' apply-on-change='true'
 						hover-hint='How many different songs must be played before a specific song can be played again? (This value is lowered as necessary depending on the amount of valid songs)'
 					/>
+					<toggle-setting value='performance_ordering_enabled' text='Order songs by performance' apply-on-change='true'
+						hover-hint='Songs are weighted by their completion rate across sessions - songs you clear get replayed earlier; songs you failed are only replayed after every other song was played until you clear them again'
+					/>
 				</macro.as-host>
 				<horizontal pad-top='5' preferred-height='10'>
-					<button on-click='ClearQueue' text='Clear queue and history'/>
+					<button on-click='ClearQueue' text='Clear queue, history + performance data'
+						hover-hint='Also resets the persisted completion rates and failed songs'
+					/>
 				</horizontal>
 			</modifier-container>
 		</tab>
@@ -96,6 +104,9 @@
 					/>
 					<slider-setting value='ramclearer_frequency' text='RAM clearing frequency' apply-on-change='true' min='25' max='50' integer-only='true'
 						hover-hint='After how many played maps should the RAM be cleared?'
+					/>
+					<toggle-setting value='show_session_info' text='Show session info panel' apply-on-change='true'
+						hover-hint='Floating panel 90 degrees to the right of your player during a session: current song, song + session timers, approximate end time, pick weights and recently played songs'
 					/>
 				</macro.as-host>
 				<text color="#EEC" font-size="4" align="Center" word-wrapping="true"
@@ -119,7 +130,7 @@
 	<modal move-to-center='true' hide-event='CloseAdvancedFiltersModal' show-event='OpenAdvancedFiltersModal' size-delta-x='85' size-delta-y='71'>
 		<vertical horizontal-fit='Unconstrained' pad='2' pad-top='9'>
 			<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
-				<text text="Shaffuru - Advanced Filters" align='Center'/>
+				<text text="Nicks Mod - Advanced Filters" align='Center'/>
 			</horizontal>
 			<horizontal>
 				<modifier-container child-expand-width='true'>
@@ -143,7 +154,7 @@
 	<modal move-to-center='true' hide-event='CloseStartModal' show-event='OpenStartModal' size-delta-x='80' size-delta-y='52'>
 		<vertical horizontal-fit='Unconstrained' pad='4' pad-top='9' pad-bottom='15'>
 			<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
-				<text text="Shaffuru - Start" align='Center'/>
+				<text text="Nicks Mod - Start" align='Center'/>
 			</horizontal>
 			<vertical horizontal-fit='Unconstrained' pad='2' spacing='2' child-expand-height='false' min-height='30'>
 				<text id='label_songCount' text='J' align='Center'/>
@@ -159,7 +170,7 @@
 	<modal move-to-center='true' hide-event='CloseSponsorModal' show-event='OpenSponsorModal' size-delta-x='80' size-delta-y='81'>
 		<vertical horizontal-fit='Unconstrained' pad='4' pad-top='11'>
 			<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
-				<text text="Shaffuru - Sponsors" align='Center'/>
+				<text text="Nicks Mod - Sponsors" align='Center'/>
 			</horizontal>
 			<text text='Are you enjoying my stuff and want to support me?' align='Center'/>
 			<horizontal>

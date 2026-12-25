@@ -7,6 +7,10 @@ Endless Mode evolved. You pick a duration to play for and it keeps feeding you s
 
 - You can filter the songs that should be in the map pool in various ways (Using a Playlist, Using NPS / NJS Limits and more!)
 - You can make songs start and end at a random point instead of playing through its entirety! This was formerly called CHAOSMOD and is what this mod started out as
+- You can skip songs you fail instead of ending the session (Map Transition settings) - the next song is played seamlessly, the session only ends if there is no song available to switch to
+- The session always lets the currently playing song finish, even if your picked duration runs out mid-song
+- You can order the song selection by your performance (Queue settings) - every song tracks its completion rate across sessions: songs you clear get replayed earlier, songs you failed are only replayed after every other song was played until you clear them again (the "Clear queue" button resets all performance data)
+- You can show a floating session info panel to the right of your player during a session (Misc settings) - current song, song + session timers, approximate end time, the pick-weight ranking and recently played songs
 - You can accept requests from Twitch chat for songs to be played, and if you want to, even allow a specific difficulty (And Start time) to be requested - The request still has to match your configured filters.
 - Compatible with JDFixer / NJSFixer preferences. Ideally you should set those up so you dont play with the same JD on slow and fast songs
 - People can request maps that you don't have downloaded ***and they will be downloaded and queued while you are playing!***

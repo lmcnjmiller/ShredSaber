@@ -43,7 +43,7 @@ namespace Shaffuru.AppLogic {
 				return;
 
 			if(chatHandler == null) {
-				Msg("Shaffuru is not initialized", sender, channel);
+				Msg("Nicks Mod is not initialized", sender, channel);
 				return;
 			}
 
@@ -84,7 +84,7 @@ namespace Shaffuru.AppLogic {
 
 		public async Task<RequestResultSong> ProcessRequest(string sender, string message, string[] split, Action<string> sendResponse, bool respondForDownload = true) {
 			if(mapPool.filteredLevels == null || SongDetailsUtil.instance == null) {
-				sendResponse("Shaffuru is not initialized");
+				sendResponse("Nicks Mod is not initialized");
 				return null;
 			}
 

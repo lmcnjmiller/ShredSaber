@@ -14,6 +14,7 @@ namespace Shaffuru.GameLogic {
 		readonly MapPool mapPool;
 		readonly BeatmapLoader beatmapLoader;
 		readonly ISongQueueManager songQueueManager;
+		readonly BeatmapSwitcher beatmapSwitcher;
 		readonly UBinder<Plugin, System.Random> rngSource;
 
 		readonly AudioTimeWrapper audioTimeSyncControllerWrapper;
@@ -30,6 +31,7 @@ namespace Shaffuru.GameLogic {
 			MapPool mapPool,
 			BeatmapLoader beatmapLoader,
 			ISongQueueManager songQueueManager,
+			BeatmapSwitcher beatmapSwitcher,
 			AudioTimeWrapper audioTimeSyncControllerWrapper,
 			[InjectOptional] PauseMenuManager.InitData pauseMenuManager_InitData,
 			PlayedSongList playedSongList,
@@ -38,6 +40,7 @@ namespace Shaffuru.GameLogic {
 			this.mapPool = mapPool;
 			this.beatmapLoader = beatmapLoader;
 			this.songQueueManager = songQueueManager;
+			this.beatmapSwitcher = beatmapSwitcher;
 			this.audioTimeSyncControllerWrapper = audioTimeSyncControllerWrapper;
 			this.pauseMenuManager_InitData = pauseMenuManager_InitData;
 			this.playedSongList = playedSongList;
@@ -48,11 +51,15 @@ namespace Shaffuru.GameLogic {
 
 		public float switchToNextBeatmapAt = 1.3f;
 		bool isExecutingSwitch = false;
+		// Read by LetCurrentSongFinish to not record a clear when a fail raced with the song ending
+		internal bool currentSongFailed = false;
 
 		public event Action<ShaffuruSong, LoadedDifficultyBeatmap, IReadonlyBeatmapData> switchedToNewSong;
 
 		public async void Tick() {
-			if(isExecutingSwitch || audioTimeSyncControllerWrapper.songTime < switchToNextBeatmapAt)
+			// Dont start a new switch while the previous transition is still running - with long
+			// transition times a transition can outlast the next songs scheduled end (short jumpcut songs)
+			if(isExecutingSwitch || beatmapSwitcher.isSwitching || audioTimeSyncControllerWrapper.songTime < switchToNextBeatmapAt)
 				return;
 
 			// Dont queue a new song in the last 5 seconds... Kinda pointless
@@ -67,6 +74,81 @@ namespace Shaffuru.GameLogic {
 				await SwitchToNewSong(queuedSong);
 
 			isExecutingSwitch = false;
+		}
+
+		/// <summary>
+		/// Called when the player failed (energy reached 0) and skipping failed songs is enabled.
+		/// Returns whether a switch to the next song was initiated (or is already in progress), in which case
+		/// the fail should not end the session. Returns false if there is nothing to switch to.
+		/// </summary>
+		public bool TrySkipCurrentSong() {
+			// Record the fail first - even when a switch is already in progress: the fail still
+			// counts for the performance data, the in-progress switch just takes over the session
+			RecordCurrentSongFailed();
+
+			// A switch is already being loaded, it will take over anyway
+			if(isExecutingSwitch)
+				return true;
+
+			// Dont skip in the last 5 seconds... The session is about to end anyway
+			if(audioTimeSyncControllerWrapper.songLength - audioTimeSyncControllerWrapper.songTime <= 5f)
+				return false;
+
+			ShaffuruSong queuedSong;
+			try {
+				queuedSong = songQueueManager.GetNextSong();
+			} catch (Exception ex) {
+				Plugin.Log.Error("Tried to skip to the next song after a fail but failed to get one:");
+				Plugin.Log.Error(ex);
+				return false;
+			}
+
+			// Nothing to skip to - let the game fail and end the session
+			if(queuedSong == null)
+				return false;
+
+			isExecutingSwitch = true;
+			_ = SwitchAfterFail(queuedSong);
+			return true;
+		}
+
+		async Task SwitchAfterFail(ShaffuruSong song) {
+			try {
+				// Let the configured transition delay apply after the fail too: dissolve the failed
+				// songs remaining in-flight notes and pause for the transition duration before the
+				// next song starts loading - same breathing room a normal song switch has
+				var reactionTime = Config.Instance.transition_reactionTime;
+
+				if(reactionTime > 0f) {
+					BeatmapObjectDissolver.DissolveAllAndEverything(reactionTime);
+					await Task.Delay((int)(reactionTime * 1000));
+				}
+
+				await SwitchToNewSong(song);
+			} catch (Exception ex) {
+				Plugin.Log.Error("Failed to switch to the next song after a fail:");
+				Plugin.Log.Error(ex);
+			} finally {
+				isExecutingSwitch = false;
+			}
+		}
+
+		/// <summary>
+		/// Records the currently playing song as failed - for the failed tier AND the persisted completion stats.
+		/// Called even when skipping is disabled (the fail then just ends the session) so the rates stay honest.
+		/// </summary>
+		public void RecordCurrentSongFailed() {
+			// Only record once per song - the flag is reset when the next song switches in.
+			// A second fail while a skip is already in progress (e.g. during the transition delay)
+			// is the same song and must not be counted twice
+			if(currentSongFailed)
+				return;
+
+			// Whatever is playing right now is what got failed
+			if(playedSongList.list.Count > 0)
+				playedSongList.MarkFailed(playedSongList.list[playedSongList.list.Count - 1].levelId);
+
+			currentSongFailed = true;
 		}
 
 		public async Task SwitchToNewSong(ShaffuruSong song) {
@@ -147,10 +229,20 @@ namespace Shaffuru.GameLogic {
 				startTime = Mathf.Clamp(startTime, 0, songLength - length);
 			}
 
-			switchToNextBeatmapAt = audioTimeSyncControllerWrapper.songTime + length;
+			// The transition lays the new songs notes out ~reactionTime/2 into itself (the dissolve
+			// wait advances the clock before the notes are placed), so the next switch must not come
+			// before then either - otherwise long transitions cut the end of this song off
+			switchToNextBeatmapAt = audioTimeSyncControllerWrapper.songTime + length + Config.Instance.transition_reactionTime * 0.5f;
 
 			// Length + 0.5 for cases where loading the map takes a bit longer for some reason
 			var playedSong = new ShaffuruSong(song.levelId, outDiff.difficulty, startTime, length + 0.5f, song.source);
+
+			// If the previous song wasnt the one that got failed, it played to completion = cleared:
+			// record it for the completion rate and drop any failed mark it carried from earlier
+			if(playedSongList.list.Count > 0 && !currentSongFailed)
+				playedSongList.RecordCleared(playedSongList.list[playedSongList.list.Count - 1].levelId);
+
+			currentSongFailed = false;
 
 			playedSongList.Add(playedSong);
 

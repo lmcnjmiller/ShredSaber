@@ -30,6 +30,12 @@ namespace Shaffuru {
 		}
 	}
 
+	[ProtoContract(SkipConstructor = true)]
+	class SongPerformanceStats {
+		[ProtoMember(1)] public int clears = 0;
+		[ProtoMember(2)] public int fails = 0;
+	}
+
 	class Config {
 		public static Config Instance;
 
@@ -46,6 +52,11 @@ namespace Shaffuru {
 
 		public int queue_sizeLimit = 32;
 		public int queue_requeueLimit = 32;
+		public bool performance_ordering_enabled = false;
+		// Persisted across sessions - songs that were failed stay deprioritized until cleared again
+		public List<string> failed_songs = new List<string>();
+		// Per-song completion stats (keyed by normalized level id), persisted across sessions
+		public Dictionary<string, SongPerformanceStats> song_performance = new Dictionary<string, SongPerformanceStats>();
 
 		public bool chat_request_enabled = true;
 		public bool chat_request_show_name = true;
@@ -67,12 +78,16 @@ namespace Shaffuru {
 		//public bool jumpcut_tryKeepParity = false;f
 		public float transition_reactionTime = 0.5f;
 		public float transition_gracePeriod = 0.4f;
+		public bool skip_failed_song = false;
 		public int jumpcut_minSeconds = 10;
 		public int jumpcut_maxSeconds = 30;
 
 		public bool random_prefer_top_diff = false;
 
 		public int ramclearer_frequency = 20;
+
+		// Floating in-game info panel to the right of the player during a session
+		public bool show_session_info = false;
 
 
 		void Sanitize() {
@@ -90,8 +105,8 @@ namespace Shaffuru {
 			if(transition_gracePeriod > 1.2f)
 				transition_gracePeriod = 1.2f;
 
-			if(transition_reactionTime > 1f)
-				transition_reactionTime = 1f;
+			if(transition_reactionTime > 10f)
+				transition_reactionTime = 10f;
 			else if(transition_reactionTime < 0.3f)
 				transition_reactionTime = 0.3f;
 		}

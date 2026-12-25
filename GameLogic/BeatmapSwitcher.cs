@@ -33,6 +33,8 @@ namespace Shaffuru.GameLogic {
 
 		readonly RamCleaner ramCleaner;
 
+		public bool isSwitching;
+
 		public BeatmapSwitcher(
 			GameplayCoreSceneSetupData sceneSetupData,
 			[InjectOptional] IJumpOffsetYProvider jumpOffsetYProvider,
@@ -96,6 +98,7 @@ namespace Shaffuru.GameLogic {
 		}
 
 		public void SwitchToDifferentBeatmap(LoadedDifficultyBeatmap difficultyBeatmap, IReadonlyBeatmapData replacementBeatmapData, float startTime, float secondsToInsert = 0) {
+			isSwitching = true;
 			SharedCoroutineStarter.instance.StartCoroutine(NoSpawnZone());
 
 			IEnumerator NoSpawnZone() {
@@ -106,6 +109,7 @@ namespace Shaffuru.GameLogic {
 
 				HeckOffCutSoundsCrash.enablePatch = false;
 				SetSpawningEnabled(true);
+				isSwitching = false;
 			}
 		}
 

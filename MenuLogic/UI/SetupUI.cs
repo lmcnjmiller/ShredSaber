@@ -25,6 +25,7 @@ namespace Shaffuru.MenuLogic.UI {
 
 		[Inject] readonly MapPool mapPool = null;
 		[Inject] readonly SongQueue songQueue = null;
+		[Inject] readonly PlayedSongList playedSongList = null;
 		[InjectOptional] readonly RequestManager requestManager = null;
 		[Inject] readonly Anlasser anlasser = null;
 
@@ -91,6 +92,7 @@ namespace Shaffuru.MenuLogic.UI {
 		[UIAction("ClearQueue")]
 		void ClearQueue() {
 			songQueue.Clear();
+			playedSongList.ResetPerformanceData();
 		}
 
 		[UIComponent("label_songCount")] readonly TextMeshProUGUI filteredSongsLabel = null;
