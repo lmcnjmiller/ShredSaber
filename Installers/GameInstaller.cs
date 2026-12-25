@@ -34,6 +34,7 @@ namespace Shaffuru.Installers {
 			Container.BindInterfacesTo<SkipFailedSong>().AsSingle();
 			Container.BindInterfacesTo<LetCurrentSongFinish>().AsSingle();
 			Container.BindInterfacesTo<SessionInfoPanel>().AsSingle().NonLazy();
+			Container.BindInterfacesTo<SongSplash>().AsSingle().NonLazy();
 		}
 
 		public void CoreInstaller() {

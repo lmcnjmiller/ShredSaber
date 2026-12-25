@@ -1,0 +1,5 @@
+<bg xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd">
+  <img id="splash-bg" img-color="#0D0D17B8" anchor-min="0 0" anchor-max="1 1" size-delta-x="0" size-delta-y="0" />
+  <text id="splash-title" text="~title" font-size="~title-size" anchor-min="0 0.55" anchor-max="1 1" size-delta-x="-2" size-delta-y="-1" align="Center" rich-text="false" word-wrapping="true" overflow-mode="Ellipsis" />
+  <text id="splash-subtitle" text="~subtitle" font-size="~subtitle-size" anchor-min="0 0" anchor-max="1 0.55" size-delta-x="-2" size-delta-y="-1" align="Center" rich-text="false" word-wrapping="true" overflow-mode="Ellipsis" />
+</bg>

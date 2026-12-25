@@ -11,6 +11,7 @@ Endless Mode evolved. You pick a duration to play for and it keeps feeding you s
 - The session always lets the currently playing song finish, even if your picked duration runs out mid-song
 - You can order the song selection by your performance (Queue settings) - every song tracks its completion rate across sessions: songs you clear get replayed earlier, songs you failed are only replayed after every other song was played until you clear them again (the "Clear queue" button resets all performance data)
 - You can show a floating session info panel to the right of your player during a session (Misc settings) - current song, song + session timers, approximate end time, the pick-weight ranking and recently played songs
+- You can show a brief title splash in front of your player whenever a new song switches in (Misc settings) - song name, author and difficulty
 - You can accept requests from Twitch chat for songs to be played, and if you want to, even allow a specific difficulty (And Start time) to be requested - The request still has to match your configured filters.
 - Compatible with JDFixer / NJSFixer preferences. Ideally you should set those up so you dont play with the same JD on slow and fast songs
 - People can request maps that you don't have downloaded ***and they will be downloaded and queued while you are playing!***

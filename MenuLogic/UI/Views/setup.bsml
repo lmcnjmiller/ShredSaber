@@ -108,6 +108,9 @@
 					<toggle-setting value='show_session_info' text='Show session info panel' apply-on-change='true'
 						hover-hint='Floating panel 90 degrees to the right of your player during a session: current song, song + session timers, approximate end time, pick weights and recently played songs'
 					/>
+					<toggle-setting value='show_song_splash' text='Show next-song title splash' apply-on-change='true'
+						hover-hint='Briefly shows the title of the incoming song in front of you whenever a new song switches in (also after skipping a failed song)'
+					/>
 				</macro.as-host>
 				<text color="#EEC" font-size="4" align="Center" word-wrapping="true"
 					text="⚠ You should probably not increase RAM clearing frequency above like 35 unless you either run almost nothing in the background, or have 32GB of RAM"

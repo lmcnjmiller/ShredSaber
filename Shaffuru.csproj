@@ -196,6 +196,7 @@
     <EmbeddedResource Include="MenuLogic\UI\Views\result.bsml" />
     <EmbeddedResource Include="MenuLogic\UI\Views\setup.bsml" />
     <EmbeddedResource Include="GameLogic\Views\session-info.bsml" />
+    <EmbeddedResource Include="GameLogic\Views\song-splash.bsml" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="BeatSaberModdingTools.Tasks">

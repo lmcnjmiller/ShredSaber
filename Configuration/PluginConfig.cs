@@ -88,6 +88,8 @@ namespace Shaffuru {
 
 		// Floating in-game info panel to the right of the player during a session
 		public bool show_session_info = false;
+		// Brief title splash in front of the player when a new song switches in
+		public bool show_song_splash = false;
 
 
 		void Sanitize() {
