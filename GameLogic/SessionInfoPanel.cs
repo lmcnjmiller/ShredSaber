@@ -2,26 +2,31 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using BeatSaberMarkupLanguage.FloatingScreen;
+using HMUI;
 using Shaffuru.AppLogic;
 using Shaffuru.Util;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using Zenject;
 
 namespace Shaffuru.GameLogic {
 	/// <summary>
-	/// In-game info display: a floating world-space panel 90 degrees to the right of the player
+	/// In-game info display: a floating panel 90 degrees to the right of the player
 	/// (outside the normal playing view) showing the current song, song/session timers, an
 	/// approximate end time, the pick-weight ranking and recently played songs.
+	/// Rendered like the Enhancements mod's in-game panels: a BSML FloatingScreen hosting
+	/// a BSML view (SessionInfoView) instead of a hand-built canvas.
 	/// Bound per session in GameInstaller.IngameInstaller and destroyed with the scene.
 	/// </summary>
 	class SessionInfoPanel : ITickable, IDisposable {
-		// Panel layout in canvas units; PanelScale converts them to meters
-		const float PanelWidth = 100f;
-		const float PanelHeight = 150f;
-		const float PanelScale = 0.009f;
-		const float FontSize = 5.5f;
+		// Panel size in BSML floating-screen units - the screen scales at 0.02, so one unit
+		// is ~2 cm. 45 x 67.5 units = ~0.9 x 1.35 m, the footprint of the old 100 x 150
+		// canvas at 0.009 scale.
+		const float ScreenWidth = 45f;
+		const float ScreenHeight = 67.5f;
+		// Glyph size in the same units (~5 cm) - applied to the view before it gets parsed
+		const float FontSize = 2.5f;
 		// Distance to the right of the player where the panel floats
 		const float SideDistance = 1.8f;
 		// Height relative to the player's camera (positive = above eye level)
@@ -53,9 +58,9 @@ namespace Shaffuru.GameLogic {
 		readonly List<(string name, float weight)> _candidates = new List<(string, float)>(256);
 		readonly StringBuilder _sb = new StringBuilder(1024);
 
-		GameObject _root;
-		TextMeshProUGUI _text;
-		bool _positioned;
+		FloatingScreen _screen;
+		SessionInfoView _view;
+		TMP_FontAsset _font;
 		float _lastRefresh = -999f;
 		float _nextFontRetry;
 		int _fontResolveAttempts;
@@ -79,24 +84,21 @@ namespace Shaffuru.GameLogic {
 
 		public void Tick() {
 			if(!Config.Instance.show_session_info) {
-				if(_root != null && _root.activeSelf)
-					_root.SetActive(false);
+				if(_screen != null && _screen.gameObject.activeSelf)
+					_screen.gameObject.SetActive(false);
 				return;
 			}
 
-			if(_root == null)
-				EnsureConstructed();
+			if(_screen == null) {
+				EnsureFont();
 
-			if(_root == null)
-				return;
+				if(_font == null)
+					return; // font not resolved yet - retry next tick
 
-			if(!_positioned) {
-				if(!TryPlace()) {
-					_root.SetActive(false);
-					return;
-				}
-			} else if(!_root.activeSelf) {
-				_root.SetActive(true);
+				if(!TryBuildAndPlace())
+					return; // camera not found yet - retry next tick
+			} else if(!_screen.gameObject.activeSelf) {
+				_screen.gameObject.SetActive(true);
 			}
 
 			if(Time.time - _lastRefresh < RefreshInterval)
@@ -125,26 +127,62 @@ namespace Shaffuru.GameLogic {
 			});
 		}
 
-		bool TryPlace() {
+		void EnsureFont() {
+			if(_giveUpOnFont)
+				return;
+
+			// Font resolution can fail while the scene is still settling - throttle the retries
+			if(Time.time < _nextFontRetry)
+				return;
+
+			var font = ResolveFont();
+
+			if(font == null) {
+				_nextFontRetry = Time.time + 2f;
+
+				if(++_fontResolveAttempts >= 10) {
+					_giveUpOnFont = true;
+					Plugin.Log.Warn("Session info panel: no UI font found - panel disabled for this session");
+				}
+
+				return;
+			}
+
+			_font = font;
+		}
+
+		bool TryBuildAndPlace() {
 			var camT = FindPlayerCamera();
 
 			if(camT == null)
 				return false;
+
 			var pos = camT.position + camT.right * SideDistance;
 			pos.y = camT.position.y + HeightOffset;
 
-			_root.transform.position = pos;
-
-			// A world-space canvas reads correctly from its local -Z side, so point +Z
+			// A world-space screen reads correctly from its local -Z side, so point +Z
 			// away from the player (flattened so the panel stays upright)
 			var away = pos - camT.position;
 			away.y = 0f;
 
-			if(away.sqrMagnitude > 0.0001f)
-				_root.transform.rotation = Quaternion.LookRotation(away);
+			var rot = away.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(away) : Quaternion.identity;
 
-			_positioned = true;
-			_root.SetActive(true);
+			// Enhancements-style display: a BSML FloatingScreen hosting a BSML view
+			_screen = FloatingScreen.CreateFloatingScreen(new Vector2(ScreenWidth, ScreenHeight), false, pos, rot);
+			_screen.gameObject.name = "Nicks Mod Session Info";
+
+			// BeatSaberUI.CreateViewController adds what a ViewController requires on its
+			// GameObject first (RectTransform, Canvas, and a concrete VRGraphicRaycaster -
+			// HMUI.ViewController has [RequireComponent(typeof(BaseRaycaster))], which is
+			// abstract, so a plain AddComponent would be refused). Returns it inactive;
+			// SetRootViewController activates and parents it to the screen.
+			_view = BeatSaberMarkupLanguage.BeatSaberUI.CreateViewController<SessionInfoView>();
+			_view.Font = _font;
+			_view.FontSize = FontSize;
+			// Parsing (including the #post-parse font apply) happens synchronously inside
+			// SetRootViewController; the view gets parented to the screen and is destroyed
+			// with it
+			_screen.SetRootViewController(_view, ViewController.AnimationType.None);
 			return true;
 		}
 
@@ -167,67 +205,6 @@ namespace Shaffuru.GameLogic {
 					return c.transform;
 
 			return null;
-		}
-
-		void EnsureConstructed() {
-			if(_root != null || _giveUpOnFont)
-				return;
-
-			// Font resolution can fail while the scene is still settling - throttle the retries
-			if(Time.time < _nextFontRetry)
-				return;
-
-			var font = ResolveFont();
-
-			if(font == null) {
-				_nextFontRetry = Time.time + 2f;
-
-				if(++_fontResolveAttempts >= 10) {
-					_giveUpOnFont = true;
-					Plugin.Log.Warn("Session info panel: no UI font found - panel disabled for this session");
-				}
-
-				return;
-			}
-
-			_root = new GameObject("Nicks Mod Session Info");
-
-			var canvas = _root.AddComponent<Canvas>();
-			canvas.renderMode = RenderMode.WorldSpace;
-
-			var rootRt = _root.GetComponent<RectTransform>();
-			rootRt.sizeDelta = new Vector2(PanelWidth, PanelHeight);
-			_root.transform.localScale = Vector3.one * PanelScale;
-
-			var bg = new GameObject("Background");
-			bg.transform.SetParent(_root.transform, false);
-
-			var bgRt = bg.AddComponent<RectTransform>();
-			bgRt.anchorMin = Vector2.zero;
-			bgRt.anchorMax = Vector2.one;
-			bgRt.offsetMin = Vector2.zero;
-			bgRt.offsetMax = Vector2.zero;
-
-			bg.AddComponent<Image>().color = new Color(0.05f, 0.05f, 0.09f, 0.72f);
-
-			var textGo = new GameObject("Text");
-			textGo.transform.SetParent(_root.transform, false);
-
-			_text = textGo.AddComponent<TextMeshProUGUI>();
-			_text.font = font;
-			_text.fontSize = FontSize;
-			_text.alignment = TextAlignmentOptions.TopLeft;
-			_text.enableWordWrapping = true;
-			_text.overflowMode = TextOverflowModes.Ellipsis;
-			// Song names may contain angle brackets - keep rich text off so they render literally
-			_text.richText = false;
-			_text.color = Color.white;
-
-			var textRt = _text.rectTransform;
-			textRt.anchorMin = Vector2.zero;
-			textRt.anchorMax = Vector2.one;
-			textRt.offsetMin = new Vector2(4f, 4f);
-			textRt.offsetMax = new Vector2(-4f, -4f);
 		}
 
 		static TMP_FontAsset ResolveFont() {
@@ -254,7 +231,7 @@ namespace Shaffuru.GameLogic {
 		}
 
 		void RebuildText() {
-			if(_text == null)
+			if(_view == null)
 				return;
 
 			var sb = _sb.Clear();
@@ -348,7 +325,7 @@ namespace Shaffuru.GameLogic {
 			if(played.Count - 1 - shown > 0)
 				sb.Append("... ").Append(played.Count - 1 - shown).Append(" more\n");
 
-			_text.text = sb.ToString();
+			_view.InfoText = sb.ToString();
 		}
 
 		void AppendWeightRanking(StringBuilder sb) {
@@ -428,11 +405,12 @@ namespace Shaffuru.GameLogic {
 		public void Dispose() {
 			queueProcessor.switchedToNewSong -= OnSwitched;
 
-			if(_root != null)
-				GameObject.Destroy(_root);
+			// The view is parented under the screen and gets destroyed with it
+			if(_screen != null)
+				GameObject.Destroy(_screen.gameObject);
 
-			_root = null;
-			_text = null;
+			_screen = null;
+			_view = null;
 		}
 	}
 }

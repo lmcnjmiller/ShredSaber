@@ -1,0 +1,4 @@
+<bg xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd">
+  <img id="panel-bg" img-color="#0D0D17B8" anchor-min="0 0" anchor-max="1 1" size-delta-x="0" size-delta-y="0" />
+  <text id="info-text" text="~info-text" font-size="~font-size" anchor-min="0 0" anchor-max="1 1" size-delta-x="-4" size-delta-y="-4" align="TopLeft" rich-text="false" word-wrapping="true" overflow-mode="Ellipsis" />
+</bg>

@@ -195,6 +195,7 @@
     <EmbeddedResource Include="manifest.json" />
     <EmbeddedResource Include="MenuLogic\UI\Views\result.bsml" />
     <EmbeddedResource Include="MenuLogic\UI\Views\setup.bsml" />
+    <EmbeddedResource Include="GameLogic\Views\session-info.bsml" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="BeatSaberModdingTools.Tasks">
