@@ -98,6 +98,11 @@ namespace Shaffuru {
 		// Final Boss mode: when the session timer runs out, play one of the failed songs
 		// as a final boss battle instead of ending the session
 		public bool final_boss_mode = false;
+		// How far the last song of a session may run past the session timer (seconds). Song
+		// selection skips tracks that would push the session end further out than this, so a
+		// song started near the end cannot make the session overrun by a lot. 0 = the last
+		// song has to fit entirely into the remaining time
+		public int max_session_overtime = 180;
 
 
 		void Sanitize() {
@@ -119,6 +124,11 @@ namespace Shaffuru {
 				transition_reactionTime = 10f;
 			else if(transition_reactionTime < 0.3f)
 				transition_reactionTime = 0.3f;
+
+			if(max_session_overtime > 600)
+				max_session_overtime = 600;
+			else if(max_session_overtime < 0)
+				max_session_overtime = 0;
 		}
 
 		static readonly string configPath = Path.Combine(UnityGame.UserDataPath, $"{typeof(Config).Namespace}.json");

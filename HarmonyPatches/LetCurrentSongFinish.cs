@@ -12,8 +12,9 @@ namespace Shaffuru.HarmonyPatches {
 	 * - GameSongController.LateUpdate fires the song-end (session-end) event once songTime reaches the
 	 *   end of the clip. While the current song is still playing past the session end, that's deferred.
 	 * - UnifiedATSC loops the silent clip so the audio clock keeps running past the clip's end.
-	 * - A song that plays out past the session end counts as cleared and gets recorded - normally the
-	 *   last song of a session never is, because RecordCleared only runs when the next song switches in.
+	 * - A song that plays out at the end of a session (past the session end, or just before it when
+	 *   no next song fits) counts as cleared and gets recorded - normally the last song of a session
+	 *   never is, because RecordCleared only runs when the next song switches in.
 	 * - Final boss mode: at the moment the session would end, one of the failed songs is played as a
 	 *   final boss battle instead (QueueProcessor.TryStartFinalBoss) - the session then ends after
 	 *   the boss song played out, exactly like the deferred end above.
@@ -79,11 +80,13 @@ namespace Shaffuru.HarmonyPatches {
 		[AffinityPatch(typeof(StandardLevelGameplayManager), nameof(StandardLevelGameplayManager.HandleSongDidFinish))]
 		[AffinityPostfix]
 		void PostfixSongEnd() {
-			// The session ended because the song ended. If that happened past the session end, the
-			// current song played out completely = cleared. A fail never reaches here, and if a fail
-			// raced with the song ending, currentSongFailed keeps us from recording a clear
-			if(queueProcessor.switchToNextBeatmapAt > audioTimeWrapper.songLength &&
-				!queueProcessor.currentSongFailed &&
+			// The session ended because the song ended - which means the last song played out
+			// completely: either past the session end (the deferral above held the end back for it)
+			// or just before it (no next song was started - pool exhausted or nothing fit within
+			// the remaining time + max overtime, see Config.max_session_overtime). Either way it
+			// counts as cleared. A fail never reaches here, and if a fail raced with the song
+			// ending, currentSongFailed keeps us from recording a clear
+			if(!queueProcessor.currentSongFailed &&
 				playedSongList.list.Count > 0)
 				playedSongList.RecordCleared(playedSongList.list[playedSongList.list.Count - 1].levelId);
 		}

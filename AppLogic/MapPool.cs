@@ -32,6 +32,21 @@ namespace Shaffuru.AppLogic {
 				validDiffs = 0;
 			}
 
+			// Upper bound of how long this track could actually play - jumpcut clamps the played
+			// duration to its max setting, otherwise the whole track plays. Used to keep the last
+			// song of a session from running too far past the session timer
+			// (Config.max_session_overtime)
+			public float MaxPlayableDuration {
+				get {
+					var duration = level.songDuration - level.songTimeOffset;
+
+					if(Config.Instance.jumpcut_enabled)
+						duration = Math.Min(duration, Config.Instance.jumpcut_maxSeconds);
+
+					return duration;
+				}
+			}
+
 			public BeatmapDifficulty GetRandomValidDiff() {
 				// I wish I commented how this works when I wrote it
 				var m = 1 + (int)BeatmapDifficulty.ExpertPlus;

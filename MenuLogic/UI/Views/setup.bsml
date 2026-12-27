@@ -91,6 +91,9 @@
 					<toggle-setting value='record_performance' text='Record performance data' apply-on-change='true'
 						hover-hint='Testing: when turned off, failed and cleared songs are not recorded - the failed-songs tier and completion rates are not updated and nothing is saved. Existing data is not affected and session features (fail-skipping, Final Boss) keep working'
 					/>
+					<slider-setting value='max_session_overtime' text='Max session overtime (Seconds)' integer-only='true' min='0' max='600' increment='30' apply-on-change='true'
+						hover-hint='How far the last song may run past your session timer. Songs that would make the session run longer than this are not started near the end - the session then ends after the current song instead. 0 = the last song has to fit entirely into the remaining time'
+					/>
 				</macro.as-host>
 				<horizontal pad-top='5' preferred-height='10'>
 					<button on-click='ClearQueue' text='Clear queue, history + performance data'
@@ -109,7 +112,7 @@
 						hover-hint='After how many played maps should the RAM be cleared?'
 					/>
 					<toggle-setting value='show_session_info' text='Show session info panel' apply-on-change='true'
-						hover-hint='Floating panel 90 degrees to the right of your player during a session: current song, song + session timers, approximate end time, pick weights and recently played songs'
+						hover-hint='Floating panel under the score multiplier gauge during a session: current song with its timer and stats, session timer, approximate end time and played/queued counts'
 					/>
 					<toggle-setting value='show_song_splash' text='Show next-song title splash' apply-on-change='true'
 						hover-hint='Briefly shows the title of the incoming song in front of you whenever a new song switches in (also after skipping a failed song)'

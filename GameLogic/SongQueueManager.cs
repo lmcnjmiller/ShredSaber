@@ -17,7 +17,11 @@ namespace Shaffuru.GameLogic {
 			return songQueue.EnqueueSong(queuedSong);
 		}
 
-		public virtual ShaffuruSong PickRandomValidSong() {
+		// One-shot log for "nothing to play next" - Tick retries every frame while the pick
+		// returns null, so the log must not repeat
+		bool _loggedNothingPlayable;
+
+		public virtual ShaffuruSong PickRandomValidSong(float maxSongDuration) {
 			// When performance ordering is enabled, songs that were failed only get
 			// replayed after every other eligible song was played, and the remaining
 			// candidates are weighted by their completion rate
@@ -28,6 +32,13 @@ namespace Shaffuru.GameLogic {
 
 			foreach(var fl in mapPool.filteredLevels) {
 				if(songQueue.IsInHistory(fl.level.levelID))
+					continue;
+
+				// Near the end of the session only tracks that fit are eligible: one longer than
+				// the remaining session time + the allowed overtime would make the session run too
+				// far past its timer (Config.max_session_overtime). The session then ends after the
+				// current song instead of starting a song that overruns by too much
+				if(fl.MaxPlayableDuration > maxSongDuration)
 					continue;
 
 				if(orderFailedLast && playedSongList.IsFailed(fl.level.levelID))
@@ -53,13 +64,22 @@ namespace Shaffuru.GameLogic {
 					if(songQueue.IsInHistory(fl.level.levelID))
 						continue;
 
+					if(fl.MaxPlayableDuration > maxSongDuration)
+						continue;
+
 					candidates.Add(fl);
 				}
 			}
 
 			// Shouldnt ever be the case, failsafe
-			if(candidates == null || candidates.Count == 0)
+			if(candidates == null || candidates.Count == 0) {
+				if(!_loggedNothingPlayable) {
+					_loggedNothingPlayable = true;
+					Plugin.Log.Info("Nothing left to play next - the session will end after the current song. Near the end of a session this usually means no track fits within the remaining time + the max overtime allowance");
+				}
+
 				return null;
+			}
 
 			var l = candidates[rngSource.Value.Next(candidates.Count)];
 
@@ -86,7 +106,7 @@ namespace Shaffuru.GameLogic {
 			return new ShaffuruSong(l.level.levelID, l.GetRandomValidDiff());
 		}
 
-		public virtual ShaffuruSong GetNextSong() {
+		public virtual ShaffuruSong GetNextSong(float maxSongDuration) {
 			ShaffuruSong x;
 
 			if(songQueue.IsEmpty()) {
@@ -94,12 +114,15 @@ namespace Shaffuru.GameLogic {
 				if(mapPool.filteredLevels.Count == songQueue.requeueBlockList.Count)
 					songQueue.requeueBlockList.Clear();
 
-				x = PickRandomValidSong();
+				x = PickRandomValidSong(maxSongDuration);
 			} else {
 				x = songQueue.DequeueSong(false);
 			}
 
-			songQueue.AddToHistory(x.levelId);
+			// The pick can return null (pool exhausted, or nothing fits within maxSongDuration
+			// near the end of the session) - the session then simply ends after the current song
+			if(x != null)
+				songQueue.AddToHistory(x.levelId);
 
 			return x;
 		}
@@ -107,7 +130,7 @@ namespace Shaffuru.GameLogic {
 
 	internal interface ISongQueueManager {
 		public bool EnqueueSong(ShaffuruSong queuedSong);
-		public ShaffuruSong GetNextSong();
-		public ShaffuruSong PickRandomValidSong();
+		ShaffuruSong GetNextSong(float maxSongDuration);
+		ShaffuruSong PickRandomValidSong(float maxSongDuration);
 	}
 }

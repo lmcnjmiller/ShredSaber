@@ -79,13 +79,21 @@ namespace Shaffuru.GameLogic {
 			isExecutingSwitch = true;
 			isBossSwitch = false;
 
-			var queuedSong = songQueueManager.GetNextSong();
+			var queuedSong = songQueueManager.GetNextSong(MaxSongDuration());
 
 			if(queuedSong != null)
 				await SwitchToNewSong(queuedSong);
 
 			isExecutingSwitch = false;
 		}
+
+		/// <summary>
+		/// Track-length budget for the next song: whatever is left of the session timer plus the
+		/// configured overtime allowance (Config.max_session_overtime). Songs longer than this are
+		/// not picked near the end of a session, so the last song cannot run too far past the
+		/// session timer - if nothing fits, the session ends after the current song instead.
+		/// </summary>
+		float MaxSongDuration() => audioTimeSyncControllerWrapper.songLength - audioTimeSyncControllerWrapper.songTime + Config.Instance.max_session_overtime;
 
 		/// <summary>
 		/// Called when the player failed (energy reached 0) and skipping failed songs is enabled.
@@ -107,7 +115,7 @@ namespace Shaffuru.GameLogic {
 
 			ShaffuruSong queuedSong;
 			try {
-				queuedSong = songQueueManager.GetNextSong();
+				queuedSong = songQueueManager.GetNextSong(MaxSongDuration());
 			} catch (Exception ex) {
 				Plugin.Log.Error("Tried to skip to the next song after a fail but failed to get one:");
 				Plugin.Log.Error(ex);
