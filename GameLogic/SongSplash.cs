@@ -16,25 +16,33 @@ namespace Shaffuru.GameLogic {
 	/// Also carries the Final Boss mode announcement: the boss switch shows "BOSS BATTLE"
 	/// (plus the failed song the player is about to face) instead of the normal title - that
 	/// splash belongs to final_boss_mode and is shown regardless of the title splash toggle.
+	/// The boss announcement gets extra fanfare: deep-red theme with a glowing title, a
+	/// breathing scale pulse and a low procedural sting.
 	/// Bound per session in GameInstaller.IngameInstaller and destroyed with the scene.
 	/// </summary>
 	class SongSplash : ITickable, IDisposable {
 		// Screen size in BSML floating-screen units - the screen scales at 0.02, so one unit
-		// is ~2 cm. 56 x 16 units = ~1.12 x 0.32 m.
-		const float ScreenWidth = 56f;
-		const float ScreenHeight = 16f;
+		// is ~2 cm. 84 x 24 units = ~1.68 x 0.48 m.
+		const float ScreenWidth = 84f;
+		const float ScreenHeight = 24f;
 		// Glyph sizes in the same units - applied to the view before it gets parsed
-		const float TitleFontSize = 3.5f;
-		const float SubtitleFontSize = 2.4f;
+		const float TitleFontSize = 5.2f;
+		const float SubtitleFontSize = 3.6f;
 		// Distance in front of the player where the splash floats
 		const float ForwardDistance = 2.2f;
-		// Height relative to the player's camera (positive = above eye level)
-		const float HeightOffset = 0.9f;
+		// Height relative to the player's camera (0 = eye level - the splash sits centered
+		// in the player's view)
+		const float HeightOffset = 0f;
 		// How long the splash stays up after a song switched in
 		const float ShowDuration = 4f;
 		// The boss announcement gets a bigger title and stays up until the boss song is under
 		// way - the transition places the first notes ~reactionTime/2 into itself
-		const float BossTitleFontSize = 4.5f;
+		const float BossTitleFontSize = 6.8f;
+		// Boss fanfare: the screen breathes (scale pulse) while the announcement is up, and
+		// a low sting plays when it appears
+		const float BossPulseSpeed = 6f;
+		const float BossPulseAmount = 0.07f;
+		const float BossStingVolume = 0.55f;
 		const int MaxTitleLength = 42;
 		const int MaxSubtitleLength = 60;
 
@@ -65,6 +73,11 @@ namespace Shaffuru.GameLogic {
 		int _fontResolveAttempts;
 		bool _giveUpOnFont;
 		bool _bossSplashShowing;
+		// FloatingScreen scales its root at 0.02 - captured so the boss pulse can
+		// modulate it without drifting, and restored when the splash is re-shown/hidden
+		Vector3 _baseScreenScale = Vector3.one;
+		AudioSource _audioSource;
+		AudioClip _bossSting;
 
 		public SongSplash(QueueProcessor queueProcessor) {
 			this.queueProcessor = queueProcessor;
@@ -137,7 +150,15 @@ namespace Shaffuru.GameLogic {
 							_view.Subtitle = Truncate(pending.subtitle, MaxSubtitleLength);
 							// The font size is a UIValue binding - setting it re-scales the title
 							_view.TitleSize = pendingBoss ? BossTitleFontSize : TitleFontSize;
+							// Boss fanfare: red glow theme vs. the normal dark theme
+							_view.ApplyStyle(pendingBoss);
+							// Undo any pulse left over from a previous boss announcement
+							_screen.transform.localScale = _baseScreenScale;
 							_screen.gameObject.SetActive(true);
+
+							if(pendingBoss)
+								PlayBossSting();
+
 							// The boss splash stays up until the boss song is under way - the
 							// transition places the first notes ~reactionTime/2 into itself
 							_showUntil = Time.time + (pendingBoss
@@ -152,9 +173,17 @@ namespace Shaffuru.GameLogic {
 				_showUntil = -1f;
 				_bossSplashShowing = false;
 
-				if(_screen != null && _screen.gameObject.activeSelf)
+				if(_screen != null && _screen.gameObject.activeSelf) {
+					// Undo the pulse so the hidden screen doesn't keep a scaled transform
+					_screen.transform.localScale = _baseScreenScale;
 					_screen.gameObject.SetActive(false);
+				}
 			}
+
+			// Boss fanfare: the announcement breathes while it is up
+			if(_bossSplashShowing && _screen != null && _screen.gameObject.activeSelf)
+				_screen.transform.localScale = _baseScreenScale
+					* (1f + BossPulseAmount * Mathf.Sin(Time.time * BossPulseSpeed));
 		}
 
 		void EnsureFont() {
@@ -187,7 +216,7 @@ namespace Shaffuru.GameLogic {
 			if(camT == null)
 				return false;
 
-			// In front of the player, above the note highway
+			// Centered in front of the player, at eye level
 			var pos = camT.position + camT.forward * ForwardDistance;
 			pos.y = camT.position.y + HeightOffset;
 
@@ -198,6 +227,12 @@ namespace Shaffuru.GameLogic {
 			// Enhancements-style display: a BSML FloatingScreen hosting a BSML view
 			_screen = FloatingScreen.CreateFloatingScreen(new Vector2(ScreenWidth, ScreenHeight), false, pos, rot);
 			_screen.gameObject.name = "Nicks Mod Song Splash";
+			_baseScreenScale = _screen.transform.localScale;
+
+			// 2D source for the boss sting - constant volume, plays in both ears regardless
+			// of where the screen is
+			_audioSource = _screen.gameObject.AddComponent<AudioSource>();
+			_audioSource.playOnAwake = false;
 
 			// BeatSaberUI.CreateViewController adds what a ViewController requires on its
 			// GameObject first (RectTransform, Canvas, and a concrete VRGraphicRaycaster -
@@ -261,6 +296,55 @@ namespace Shaffuru.GameLogic {
 
 		static string Truncate(string s, int max) {
 			return string.IsNullOrEmpty(s) || s.Length <= max ? s : s.Substring(0, max - 3) + "...";
+		}
+
+		void PlayBossSting() {
+			if(_audioSource == null)
+				return;
+
+			if(_bossSting == null)
+				_bossSting = MakeBossSting();
+
+			_audioSource.PlayOneShot(_bossSting, BossStingVolume);
+		}
+
+		// Procedural boss sting: a low power-chord "braam" (C2/G2/C3/G3 with a sawtooth-ish
+		// harmonic stack, slight vibrato and a swell envelope) - generated in code so no
+		// audio asset is needed. ~2 s, moderate peak level
+		static AudioClip MakeBossSting() {
+			const int rate = 44100;
+			const float duration = 2f;
+			int samples = (int)(rate * duration);
+			var data = new float[samples];
+
+			var freqs = new[] { 65.41f, 98f, 130.81f, 196f };
+			var amps = new[] { 1f, 0.7f, 0.6f, 0.45f };
+
+			for(int i = 0; i < samples; i++) {
+				float t = (float)i / rate;
+
+				// Envelope: quick swell, hold, release over the last 0.6 s
+				float env = Mathf.Clamp01(t / 0.25f) * Mathf.Clamp01((duration - t) / 0.6f);
+				float sample = 0f;
+
+				for(int n = 0; n < freqs.Length; n++) {
+					// Slight vibrato so it doesn't sound like a test tone
+					float f = freqs[n] * (1f + 0.004f * Mathf.Sin(2f * Mathf.PI * 5.5f * t));
+					float phase = 2f * Mathf.PI * f * t;
+
+					// Sawtooth-ish stack: harmonics 1-4 at 1/k amplitude
+					for(int k = 1; k <= 4; k++)
+						sample += Mathf.Sin(k * phase) / k;
+
+					sample *= amps[n];
+				}
+
+				data[i] = sample * env * 0.12f;
+			}
+
+			var clip = AudioClip.Create("Nicks Mod Boss Sting", samples, 1, rate, false);
+			clip.SetData(data, 0);
+			return clip;
 		}
 
 		public void Dispose() {

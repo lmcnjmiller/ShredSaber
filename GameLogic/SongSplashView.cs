@@ -1,6 +1,8 @@
 using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.ViewControllers;
 using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace Shaffuru.GameLogic {
 	/// <summary>
@@ -12,6 +14,7 @@ namespace Shaffuru.GameLogic {
 	[HotReload(RelativePathToLayout = @"Views/song-splash.bsml")]
 	[ViewDefinition("Shaffuru.GameLogic.Views.song-splash.bsml")]
 	class SongSplashView : BSMLAutomaticViewController {
+		[UIComponent("splash-bg")] readonly Image backgroundImage = null;
 		[UIComponent("splash-title")] readonly TextMeshProUGUI titleText = null;
 		[UIComponent("splash-subtitle")] readonly TextMeshProUGUI subtitleText = null;
 
@@ -70,6 +73,28 @@ namespace Shaffuru.GameLogic {
 
 			if(subtitleText != null)
 				subtitleText.font = Font;
+		}
+
+		/// <summary>
+		/// Applies the per-splash theme. The boss announcement gets the fanfare treatment:
+		/// deep-red background, red title with a glow outline, warm-white subtitle. Colors
+		/// are set directly on the components - BSML only re-applies the bound attributes
+		/// (text, sizes), so these stick.
+		/// </summary>
+		internal void ApplyStyle(bool boss) {
+			if(titleText != null) {
+				titleText.color = boss ? new Color(1f, 0.28f, 0.22f) : Color.white;
+				titleText.outlineWidth = boss ? 0.35f : 0f;
+				titleText.outlineColor = boss ? new Color(1f, 0f, 0f, 0.9f) : Color.clear;
+			}
+
+			if(subtitleText != null)
+				subtitleText.color = boss ? new Color(1f, 0.88f, 0.82f) : Color.white;
+
+			if(backgroundImage != null)
+				backgroundImage.color = boss
+					? new Color(0.3f, 0.03f, 0.03f, 0.85f)     // deep red
+					: new Color(0.051f, 0.051f, 0.09f, 0.72f); // #0D0D17B8, same as before
 		}
 	}
 }
