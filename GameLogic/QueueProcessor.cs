@@ -55,6 +55,11 @@ namespace Shaffuru.GameLogic {
 		// Read by LetCurrentSongFinish to not record a clear when a fail raced with the song ending
 		internal bool currentSongFailed = false;
 
+		// Length of the silence gap after a failed song (seconds): the failed song's music is
+		// stopped at the moment of the fail and the next song only starts loading after this
+		// pause - user request ("put 10s gap after failed song")
+		const float FailGapSeconds = 10f;
+
 		// Final boss mode (see TryStartFinalBoss): set while the boss switch is initiating /
 		// loading - LetCurrentSongFinish keeps deferring the session end until the boss song is
 		// scheduled, or the load failed and the session ends as usual
@@ -128,21 +133,27 @@ namespace Shaffuru.GameLogic {
 
 			isExecutingSwitch = true;
 			isBossSwitch = false;
-			_ = SwitchAfterFail(queuedSong);
+
+			// Real gap: stop the failed song's music right now - it would otherwise keep playing
+			// through the pause until the next song's transition swaps the clip in
+			beatmapSwitcher.customAudioSource.SetClip(null);
+
+			_ = SwitchAfterFail(queuedSong, FailGapSeconds);
 			return true;
 		}
 
-		async Task SwitchAfterFail(ShaffuruSong song) {
+		async Task SwitchAfterFail(ShaffuruSong song, float pauseSeconds) {
 			try {
-				// Let the configured transition delay apply after the fail too: dissolve the failed
-				// songs remaining in-flight notes and pause for the transition duration before the
-				// next song starts loading - same breathing room a normal song switch has
+				// Dissolve whatever is still in flight, then pause before the next song starts
+				// loading - the fail-skip passes the fixed FailGapSeconds (with the failed song's
+				// music already stopped), the final boss the configured transition duration
 				var reactionTime = Config.Instance.transition_reactionTime;
 
-				if(reactionTime > 0f) {
+				if(reactionTime > 0f)
 					BeatmapObjectDissolver.DissolveAllAndEverything(reactionTime);
-					await Task.Delay((int)(reactionTime * 1000));
-				}
+
+				if(pauseSeconds > 0f)
+					await Task.Delay((int)(pauseSeconds * 1000));
 
 				await SwitchToNewSong(song);
 			} catch (Exception ex) {
@@ -176,10 +187,11 @@ namespace Shaffuru.GameLogic {
 			isBossSwitch = true;
 
 			// Same wrapper as fail-skip: dissolve whatever is left in flight, pause for the
-			// transition duration, then load and switch to the boss song. If the boss song fails
-			// to load, the wrapper's finally clears isBossSwitchPending and the session ends as
-			// usual (the failed song stays failed)
-			_ = SwitchAfterFail(bossSong);
+			// transition duration, then load and switch to the boss song (the boss keeps the
+			// configured transition pause - the fixed FailGapSeconds is for fail-skips only).
+			// If the boss song fails to load, the wrapper's finally clears isBossSwitchPending
+			// and the session ends as usual (the failed song stays failed)
+			_ = SwitchAfterFail(bossSong, Config.Instance.transition_reactionTime);
 			return true;
 		}
 
