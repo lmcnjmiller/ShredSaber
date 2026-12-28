@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using Zenject;
 
-namespace Shaffuru.GameLogic {
+namespace ShredSaber.GameLogic {
 	class RamCleaner {
 		public static readonly RamCleaner instance = new RamCleaner();
 

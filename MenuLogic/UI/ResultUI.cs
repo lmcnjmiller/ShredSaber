@@ -7,14 +7,14 @@ using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.Components;
 using BeatSaberMarkupLanguage.ViewControllers;
 using HMUI;
-using Shaffuru.AppLogic;
-using Shaffuru.GameLogic;
+using ShredSaber.AppLogic;
+using ShredSaber.GameLogic;
 using TMPro;
 using UnityEngine;
 
-namespace Shaffuru.MenuLogic.UI {
+namespace ShredSaber.MenuLogic.UI {
 	[HotReload(RelativePathToLayout = @"Views/result.bsml")]
-	[ViewDefinition("Shaffuru.MenuLogic.UI.Views.result.bsml")]
+	[ViewDefinition("ShredSaber.MenuLogic.UI.Views.result.bsml")]
 	class ResultUI : BSMLAutomaticViewController {
 		public event Action closed;
 		public event Action<BeatmapLevel> playSong;
@@ -41,7 +41,7 @@ namespace Shaffuru.MenuLogic.UI {
 		class SongListSong {
 			[UIComponent("cover")] readonly ImageView cover = null;
 
-			readonly ShaffuruSong song;
+			readonly ShredSaberSong song;
 			internal BeatmapLevel preview { get; private set; }
 
 			readonly string songName;
@@ -49,7 +49,7 @@ namespace Shaffuru.MenuLogic.UI {
 			readonly string diffAndSource;
 
 
-			public SongListSong(ShaffuruSong song, float v) {
+			public SongListSong(ShredSaberSong song, float v) {
 				this.song = song;
 
 				var sts = TimeSpan.FromSeconds((float)v);

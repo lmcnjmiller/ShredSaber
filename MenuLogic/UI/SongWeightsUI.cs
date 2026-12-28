@@ -8,17 +8,17 @@ using BeatSaberMarkupLanguage.Components;
 using BeatSaberMarkupLanguage.Components.Settings;
 using BeatSaberMarkupLanguage.ViewControllers;
 using HMUI;
-using Shaffuru.AppLogic;
-using Shaffuru.Util;
+using ShredSaber.AppLogic;
+using ShredSaber.Util;
 using TMPro;
 using UnityEngine;
 using Zenject;
 
-namespace Shaffuru.MenuLogic.UI {
+namespace ShredSaber.MenuLogic.UI {
 	// Full-screen "Song Weights" view (same layout pattern as ResultUI: expanding list
 	// column + fixed-width details column) - opened from the Queue tab of the setup UI
 	[HotReload(RelativePathToLayout = @"Views/song-weights.bsml")]
-	[ViewDefinition("Shaffuru.MenuLogic.UI.Views.song-weights.bsml")]
+	[ViewDefinition("ShredSaber.MenuLogic.UI.Views.song-weights.bsml")]
 	class SongWeightsUI : BSMLAutomaticViewController {
 		public event Action closed;
 

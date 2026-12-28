@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Unity.Collections;
 
-namespace Shaffuru.Util {
+namespace ShredSaber.Util {
 	static unsafe class HexUtil {
 		static uint[] CreateLookup32Unsafe() {
 			var result = new uint[256];

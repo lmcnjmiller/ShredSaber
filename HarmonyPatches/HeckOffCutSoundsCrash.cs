@@ -3,7 +3,7 @@ using System.Reflection;
 using HarmonyLib;
 using SiraUtil.Affinity;
 
-namespace Shaffuru.HarmonyPatches {
+namespace ShredSaber.HarmonyPatches {
 	class HeckOffCutSoundsCrash : IAffinity {
 		public static bool enablePatch = false;
 

@@ -8,7 +8,7 @@ using HarmonyLib;
 using UnityEngine;
 using Zenject;
 
-namespace Shaffuru.GameLogic {
+namespace ShredSaber.GameLogic {
 	interface UnifiedAudioSource {
 		public float songTime { get; }
 		bool isValid { get; }

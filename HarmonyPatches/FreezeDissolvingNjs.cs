@@ -5,7 +5,7 @@ using HarmonyLib;
 using SiraUtil.Affinity;
 using UnityEngine;
 
-namespace Shaffuru.HarmonyPatches {
+namespace ShredSaber.HarmonyPatches {
 	/*
 	 * Notes, walls and arcs read the shared jump / NJS data every frame. When switching maps it gets re-initialized
 	 * for the new map while the old maps objects are still dissolving, which would make them jump around, so while

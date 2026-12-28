@@ -1,11 +1,11 @@
 ﻿using System;
-using Shaffuru.AppLogic;
-using Shaffuru.GameLogic;
-using Shaffuru.Util;
+using ShredSaber.AppLogic;
+using ShredSaber.GameLogic;
+using ShredSaber.Util;
 using SiraUtil.Zenject;
 using Zenject;
 
-namespace Shaffuru.Installers {
+namespace ShredSaber.Installers {
 	class AppInstaller : MonoInstaller {
 		public override void InstallBindings() {
 			Container.BindInstance(new UBinder<Plugin, Random>(new Random())).AsSingle();

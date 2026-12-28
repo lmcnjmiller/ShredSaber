@@ -3,7 +3,7 @@ using System.Reflection;
 using UnityEngine;
 using Zenject;
 
-namespace Shaffuru.GameLogic {
+namespace ShredSaber.GameLogic {
 	class IntroPlayer : IInitializable {
 		readonly QueueProcessor queueProcessor;
 		readonly BeatmapSwitcher beatmapSwitcher;
@@ -23,7 +23,7 @@ namespace Shaffuru.GameLogic {
 
 			didPlayThisSession = true;
 
-			using(var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Shaffuru.Assets.triangle")) {
+			using(var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ShredSaber.Assets.triangle")) {
 				var bundle = AssetBundle.LoadFromStream(stream);
 
 				var triangle = bundle.LoadAsset<AudioClip>("triangle");

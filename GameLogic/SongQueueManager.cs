@@ -1,19 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using Shaffuru.AppLogic;
-using Shaffuru.Util;
+using ShredSaber.AppLogic;
+using ShredSaber.Util;
 using SiraUtil.Zenject;
 using Zenject;
 
-namespace Shaffuru.GameLogic {
+namespace ShredSaber.GameLogic {
 	class SongQueueManager : ISongQueueManager {
 		[Inject] protected readonly SongQueue songQueue;
 		[Inject] protected readonly PlayedSongList playedSongList;
 		[Inject] protected readonly UBinder<Plugin, System.Random> rngSource;
 		[Inject] readonly MapPool mapPool = null;
 
-		public virtual bool EnqueueSong(ShaffuruSong queuedSong) {
+		public virtual bool EnqueueSong(ShredSaberSong queuedSong) {
 			return songQueue.EnqueueSong(queuedSong);
 		}
 
@@ -21,7 +21,7 @@ namespace Shaffuru.GameLogic {
 		// returns null, so the log must not repeat
 		bool _loggedNothingPlayable;
 
-		public virtual ShaffuruSong PickRandomValidSong(float maxSongDuration) {
+		public virtual ShredSaberSong PickRandomValidSong(float maxSongDuration) {
 			// When performance ordering is enabled, songs that were failed only get
 			// replayed after every other eligible song was played, and the remaining
 			// candidates are weighted by their completion rate
@@ -102,11 +102,11 @@ namespace Shaffuru.GameLogic {
 				}
 			}
 
-			return new ShaffuruSong(l.level.levelID, l.GetRandomValidDiff());
+			return new ShredSaberSong(l.level.levelID, l.GetRandomValidDiff());
 		}
 
-		public virtual ShaffuruSong GetNextSong(float maxSongDuration) {
-			ShaffuruSong x;
+		public virtual ShredSaberSong GetNextSong(float maxSongDuration) {
+			ShredSaberSong x;
 
 			if(songQueue.IsEmpty()) {
 				// If the requeueBlockList contains as many levels as we have filtered ones, clear it, because every playable level has already been played
@@ -128,8 +128,8 @@ namespace Shaffuru.GameLogic {
 	}
 
 	internal interface ISongQueueManager {
-		public bool EnqueueSong(ShaffuruSong queuedSong);
-		ShaffuruSong GetNextSong(float maxSongDuration);
-		ShaffuruSong PickRandomValidSong(float maxSongDuration);
+		public bool EnqueueSong(ShredSaberSong queuedSong);
+		ShredSaberSong GetNextSong(float maxSongDuration);
+		ShredSaberSong PickRandomValidSong(float maxSongDuration);
 	}
 }

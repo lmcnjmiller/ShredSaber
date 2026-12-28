@@ -1,9 +1,9 @@
 ﻿{
-    "id": "Shaffuru",
-    "name": "Nicks Mod",
-    "author": "Kinsi55",
-    "version": "0.2.4",
-    "description": "Endless Mode evolved - Allows you to play a randomly* picked list of songs in various different ways",
+    "id": "ShredSaber",
+    "name": "ShredSaber",
+    "author": "lmcnjmiller",
+    "version": "0.1.0",
+    "description": "Endless workout mode - shuffle your downloaded songs, skip the failures, and finish with a Final Boss battle",
     "gameVersion": "1.40.8",
     "dependsOn": {
         "BSIPA": "^4.3.6",

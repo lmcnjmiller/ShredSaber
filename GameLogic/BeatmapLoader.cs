@@ -1,10 +1,10 @@
 ﻿using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Shaffuru.MenuLogic;
+using ShredSaber.MenuLogic;
 using UnityEngine;
 
-namespace Shaffuru.GameLogic {
+namespace ShredSaber.GameLogic {
 	// Replacement for the removed IDifficultyBeatmap, exposing what we used of it
 	class LoadedDifficultyBeatmap {
 		public BeatmapLevel level;

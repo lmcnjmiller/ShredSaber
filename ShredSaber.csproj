@@ -4,18 +4,18 @@
     <OutputType>Library</OutputType>
     <LangVersion>8</LangVersion>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
-    <RootNamespace>Shaffuru</RootNamespace>
+    <RootNamespace>ShredSaber</RootNamespace>
     <LocalRefsDir Condition="Exists('..\Refs')">..\Refs</LocalRefsDir>
     <BeatSaberDir>$(LocalRefsDir)</BeatSaberDir>
     <AppOutputBase>$(MSBuildProjectDirectory)\</AppOutputBase>
     <Nullable>disable</Nullable>
-    <Product>Shaffuru</Product>
+    <Product>ShredSaber</Product>
     <Company />
-    <Authors>Kinsi55</Authors>
-    <Copyright>Kinsi55</Copyright>
-    <RepositoryType></RepositoryType>
-    <RepositoryUrl></RepositoryUrl>
-    <Description></Description>
+    <Authors>lmcnjmiller</Authors>
+    <Copyright>Kinsi55, lmcnjmiller</Copyright>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/lmcnjmiller/ShredSaber</RepositoryUrl>
+    <Description>Endless workout mode - shuffle your downloaded songs, skip the failures, and finish with a Final Boss battle</Description>
     <Platforms>x64</Platforms>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

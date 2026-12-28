@@ -1,12 +1,12 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using ProtoBuf;
-using Shaffuru.Util;
+using ShredSaber.Util;
 using UnityEngine;
 
-namespace Shaffuru.AppLogic {
+namespace ShredSaber.AppLogic {
 	[ProtoContract(SkipConstructor = true)]
-	class ShaffuruSong {
+	class ShredSaberSong {
 		[ProtoMember(1)]
 		public string levelId { get; protected set; }
 		[ProtoMember(2)]
@@ -18,7 +18,7 @@ namespace Shaffuru.AppLogic {
 		[ProtoMember(5)]
 		public string source { get; protected set; } = null;
 
-		public ShaffuruSong(string levelId, int diffIndex, float? startTime = null, float? length = null, string source = null) {
+		public ShredSaberSong(string levelId, int diffIndex, float? startTime = null, float? length = null, string source = null) {
 			this.levelId = levelId;
 			this.diffIndex = diffIndex;
 			this.startTime = startTime;
@@ -26,28 +26,28 @@ namespace Shaffuru.AppLogic {
 			this.source = source;
 		}
 
-		public ShaffuruSong(string levelId, BeatmapDifficulty diff, float? startTime = null, float? length = null, string source = null) :
+		public ShredSaberSong(string levelId, BeatmapDifficulty diff, float? startTime = null, float? length = null, string source = null) :
 			this(levelId, (int)diff, startTime, length, source) { }
 	}
 
-	class ShaffuruSongList {
-		protected readonly List<ShaffuruSong> _list;
+	class ShredSaberSongList {
+		protected readonly List<ShredSaberSong> _list;
 
-		public IReadOnlyList<ShaffuruSong> list => _list;
+		public IReadOnlyList<ShredSaberSong> list => _list;
 
-		public ShaffuruSongList(ShaffuruSong[] songs = null) {
-			_list = songs?.ToList() ?? new List<ShaffuruSong>(69);
+		public ShredSaberSongList(ShredSaberSong[] songs = null) {
+			_list = songs?.ToList() ?? new List<ShredSaberSong>(69);
 		}
 	}
 
-	class PlayedSongList : ShaffuruSongList {
+	class PlayedSongList : ShredSaberSongList {
 		// Mirrors Config.failed_songs - persists across sessions until a song gets cleared again
 		// or the performance data is reset via the "Clear queue" button
 		readonly HashSet<string> _failedLevelIds = new HashSet<string>(Config.Instance?.failed_songs ?? Enumerable.Empty<string>());
 
 		public void Clear() => _list.Clear();
 
-		public void Add(ShaffuruSong song) => _list.Add(song);
+		public void Add(ShredSaberSong song) => _list.Add(song);
 
 		// The "Record performance data" testing toggle (Config.record_performance, default on):
 		// when it is off, outcomes are not recorded at all - neither the failed tier nor the

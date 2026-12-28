@@ -2,14 +2,14 @@ using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.ViewControllers;
 using TMPro;
 
-namespace Shaffuru.GameLogic {
+namespace ShredSaber.GameLogic {
 	/// <summary>
 	/// BSML view for the session info panel - displayed on a FloatingScreen the same way the
 	/// Enhancements mod shows its clock/timer panels. Single text block bound to ~info-text,
 	/// fed by SessionInfoPanel. Created and attached by the panel, not via Zenject.
 	/// </summary>
 	[HotReload(RelativePathToLayout = @"Views/session-info.bsml")]
-	[ViewDefinition("Shaffuru.GameLogic.Views.session-info.bsml")]
+	[ViewDefinition("ShredSaber.GameLogic.Views.session-info.bsml")]
 	class SessionInfoView : BSMLAutomaticViewController {
 		[UIComponent("info-text")] readonly TextMeshProUGUI infoText = null;
 		[UIComponent("song-label")] readonly TextMeshProUGUI songLabel = null;

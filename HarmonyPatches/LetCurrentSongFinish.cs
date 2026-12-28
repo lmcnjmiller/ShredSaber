@@ -1,10 +1,10 @@
 using IPA.Utilities;
-using Shaffuru.AppLogic;
-using Shaffuru.GameLogic;
+using ShredSaber.AppLogic;
+using ShredSaber.GameLogic;
 using SiraUtil.Affinity;
 using Zenject;
 
-namespace Shaffuru.HarmonyPatches {
+namespace ShredSaber.HarmonyPatches {
 	/*
 	 * The session ends when the fake level's silent audio clip finishes - which can cut the currently
 	 * playing song off mid-way. These patches let the current song finish first:

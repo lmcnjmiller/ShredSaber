@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Shaffuru.Util {
+namespace ShredSaber.Util {
 	static class PlaylistsUtil {
 		public static Dictionary<string, BeatmapDifficulty[]> GetAllSongsInPlaylist(string playlistName) {
 			// This implementation kinda pains me from an overhead standpoint but its the simplest I could come up with

@@ -3,7 +3,7 @@ using ChatCore;
 using ChatCore.Interfaces;
 using ChatCore.Services.Twitch;
 
-namespace Shaffuru.Util {
+namespace ShredSaber.Util {
 	public interface IChatMessageSource : IDisposable {
 		delegate void IncomingChatMessage(string name, string message, object channel = null);
 

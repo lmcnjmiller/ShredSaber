@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Shaffuru.Util {
+namespace ShredSaber.Util {
 	static class MapUtil {
 		public static string GetHashOfPreview(BeatmapLevel preview) {
 			if(preview.levelID.Length < 53)

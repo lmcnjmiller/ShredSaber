@@ -1,15 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using IPA.Config.Stores;
 using IPA.Config.Stores.Attributes;
 using IPA.Utilities;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using ProtoBuf;
 using Zenject;
 
-namespace Shaffuru {
+namespace ShredSaber {
 	[ProtoContract(SkipConstructor = true)]
 	class SongFilteringConfig {
 		[ProtoMember(1)] public int minSeconds = 15;
@@ -152,6 +154,37 @@ namespace Shaffuru {
 		}
 
 		static readonly string configPath = Path.Combine(UnityGame.UserDataPath, $"{typeof(Config).Namespace}.json");
+		// Pre-rebrand config file (Shaffuru/Nicks Mod era). On first launch of ShredSaber, user-facing
+		// settings are migrated from it - performance data (failed songs, completion stats, weight
+		// overrides) is deliberately NOT carried over.
+		static readonly string legacyConfigPath = Path.Combine(UnityGame.UserDataPath, "Shaffuru.json");
+		static readonly string[] migrationExcludedFields = { nameof(failed_songs), nameof(song_performance), nameof(song_weight_overrides) };
+
+		void MigrateSettingsFromLegacy() {
+			if(!File.Exists(legacyConfigPath))
+				return;
+
+			try {
+				var legacy = JsonConvert.DeserializeObject<Dictionary<string, JToken>>(File.ReadAllText(legacyConfigPath));
+				if(legacy == null)
+					return;
+
+				int migrated = 0;
+				foreach(var field in typeof(Config).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)) {
+					if(migrationExcludedFields.Contains(field.Name))
+						continue;
+
+					if(legacy.TryGetValue(field.Name, out var token) && token.Type != JTokenType.Null) {
+						field.SetValue(this, token.ToObject(field.FieldType));
+						migrated++;
+					}
+				}
+
+				Plugin.Log.Info($"Migrated {migrated} settings from legacy Shaffuru.json (performance / failed-songs / weight data not carried over)");
+			} catch (Exception ex) {
+				Plugin.Log.Warn("Failed to migrate legacy Shaffuru.json settings: " + ex.Message);
+			}
+		}
 
 		static readonly JsonSerializerSettings leanDeserializeSettings = new JsonSerializerSettings {
 			NullValueHandling = NullValueHandling.Ignore,
@@ -179,7 +212,7 @@ namespace Shaffuru {
 				Sanitize();
 			} else {
 				songFilteringConfig ??= new SongFilteringConfig();
-
+				MigrateSettingsFromLegacy();
 				Save();
 			}
 		}

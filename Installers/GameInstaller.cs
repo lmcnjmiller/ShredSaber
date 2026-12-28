@@ -1,10 +1,10 @@
-﻿using Shaffuru.AppLogic;
-using Shaffuru.GameLogic;
-using Shaffuru.HarmonyPatches;
-using Shaffuru.MenuLogic;
+﻿using ShredSaber.AppLogic;
+using ShredSaber.GameLogic;
+using ShredSaber.HarmonyPatches;
+using ShredSaber.MenuLogic;
 using Zenject;
 
-namespace Shaffuru.Installers {
+namespace ShredSaber.Installers {
 	class GameInstaller : MonoInstaller {
 		public override void InstallBindings() {
 			var setupData = Container.Resolve<GameplayCoreSceneSetupData>();

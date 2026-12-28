@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Shaffuru.GameLogic {
+namespace ShredSaber.GameLogic {
 	/// <summary>
 	/// BSML view for the next-song title splash - displayed on a FloatingScreen in front of
 	/// the player the same way the Enhancements mod shows its clock/timer panels and the
@@ -12,7 +12,7 @@ namespace Shaffuru.GameLogic {
 	/// it, not via Zenject.
 	/// </summary>
 	[HotReload(RelativePathToLayout = @"Views/song-splash.bsml")]
-	[ViewDefinition("Shaffuru.GameLogic.Views.song-splash.bsml")]
+	[ViewDefinition("ShredSaber.GameLogic.Views.song-splash.bsml")]
 	class SongSplashView : BSMLAutomaticViewController {
 		[UIComponent("splash-bg")] readonly Image backgroundImage = null;
 		[UIComponent("splash-title")] readonly TextMeshProUGUI titleText = null;

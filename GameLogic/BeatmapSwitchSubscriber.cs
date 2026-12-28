@@ -4,10 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Shaffuru.AppLogic;
+using ShredSaber.AppLogic;
 using Zenject;
 
-namespace Shaffuru.GameLogic {
+namespace ShredSaber.GameLogic {
 	class BeatmapSwitchSubscriber : IInitializable, IDisposable {
 		[Inject] readonly QueueProcessor queueProcessor = null;
 		[Inject] readonly BeatmapSwitcher beatmapSwitcher = null;
@@ -25,7 +25,7 @@ namespace Shaffuru.GameLogic {
 			queueProcessor.switchedToNewSong -= QueueProcessor_switchedToNewSong;
 		}
 
-		private void QueueProcessor_switchedToNewSong(ShaffuruSong song, LoadedDifficultyBeatmap beatmap, IReadonlyBeatmapData beatmapData) {
+		private void QueueProcessor_switchedToNewSong(ShredSaberSong song, LoadedDifficultyBeatmap beatmap, IReadonlyBeatmapData beatmapData) {
 			void cont() => beatmapSwitcher.SwitchToDifferentBeatmap(beatmap, beatmapData, (float)song.startTime, (float)song.length);
 
 			if(delayMs == 0) {

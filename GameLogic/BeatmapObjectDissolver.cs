@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Shaffuru.AppLogic;
-using Shaffuru.HarmonyPatches;
+using ShredSaber.AppLogic;
+using ShredSaber.HarmonyPatches;
 using Zenject;
 
-namespace Shaffuru.GameLogic {
+namespace ShredSaber.GameLogic {
 	class BeatmapObjectDissolver : IInitializable, IDisposable {
 		BeatmapObjectManager beatmapObjectManager;
 

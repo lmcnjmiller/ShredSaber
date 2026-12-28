@@ -5,17 +5,17 @@ using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
-using Shaffuru.GameLogic;
-using Shaffuru.Util;
+using ShredSaber.GameLogic;
+using ShredSaber.Util;
 using Unity.Collections;
 using Unity.Collections.LowLevel.Unsafe;
 using Unity.Jobs;
 using UnityEngine.Networking;
 
-namespace Shaffuru.AppLogic {
+namespace ShredSaber.AppLogic {
 	struct SongDownloaderJob : IJob {
 		public static readonly HashSet<uint> downloadingMaps = new HashSet<uint>();
-		public static readonly string ShaffuruDownloadPath = Path.Combine(Directory.GetCurrentDirectory(), CustomLevelPathHelper.customLevelsDirectoryPath, "SHAFFURU_DOWNLOADS");
+		public static readonly string ShredSaberDownloadPath = Path.Combine(Directory.GetCurrentDirectory(), CustomLevelPathHelper.customLevelsDirectoryPath, "SHREDSABER_DOWNLOADS");
 		public static SongCore.Data.SeparateSongFolder downloadsFolder;
 
 		uint beatsaverId;
@@ -28,7 +28,7 @@ namespace Shaffuru.AppLogic {
 
 		static readonly char[] InvalidPathChars = Path.GetInvalidFileNameChars();
 
-		static readonly string UserAgent = "Shaffuru/" + Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
+		static readonly string UserAgent = "ShredSaber/" + Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
 		public unsafe void Execute() {
 			try {
 				if(!SongDetailsUtil.instance.songs.FindByMapId(beatsaverId, out var song))
@@ -132,7 +132,7 @@ namespace Shaffuru.AppLogic {
 				if(files.Count < 3 || !files.Keys.Any(x => x.Equals("info.dat", StringComparison.OrdinalIgnoreCase)))
 					throw new InvalidDataException();
 
-				var path = Path.Combine(ShaffuruDownloadPath, folderName);
+				var path = Path.Combine(ShredSaberDownloadPath, folderName);
 
 				if(path.Length > 253 - longestFileNameLength)
 					path = $"{path.Substring(0, 253 - longestFileNameLength - 7)}..";

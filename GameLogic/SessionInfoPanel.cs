@@ -5,13 +5,13 @@ using System.Linq;
 using System.Text;
 using BeatSaberMarkupLanguage.FloatingScreen;
 using HMUI;
-using Shaffuru.AppLogic;
-using Shaffuru.Util;
+using ShredSaber.AppLogic;
+using ShredSaber.Util;
 using TMPro;
 using UnityEngine;
 using Zenject;
 
-namespace Shaffuru.GameLogic {
+namespace ShredSaber.GameLogic {
 	/// <summary>
 	/// In-game info display: a floating panel placed under the score multiplier gauge (in
 	/// front of the player) showing the current song with its timer and stats, the session
@@ -122,7 +122,7 @@ namespace Shaffuru.GameLogic {
 			RebuildText();
 		}
 
-		void OnSwitched(ShaffuruSong song, LoadedDifficultyBeatmap beatmap, IReadonlyBeatmapData beatmapData) {
+		void OnSwitched(ShredSaberSong song, LoadedDifficultyBeatmap beatmap, IReadonlyBeatmapData beatmapData) {
 			// The panel shows the current song (last entry) and the total played count, so the
 			// list just grows - nothing to resolve or prune anymore (the outcome/history
 			// display was removed)
@@ -203,7 +203,7 @@ namespace Shaffuru.GameLogic {
 
 			// Enhancements-style display: a BSML FloatingScreen hosting a BSML view
 			_screen = FloatingScreen.CreateFloatingScreen(new Vector2(ScreenWidth, ScreenHeight), false, pos, rot);
-			_screen.gameObject.name = "Nicks Mod Session Info";
+			_screen.gameObject.name = "ShredSaber Session Info";
 
 			// BeatSaberUI.CreateViewController adds what a ViewController requires on its
 			// GameObject first (RectTransform, Canvas, and a concrete VRGraphicRaycaster -

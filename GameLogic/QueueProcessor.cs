@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Threading.Tasks;
 using HarmonyLib;
-using Shaffuru.AppLogic;
-using Shaffuru.MenuLogic;
-using Shaffuru.Util;
+using ShredSaber.AppLogic;
+using ShredSaber.MenuLogic;
+using ShredSaber.Util;
 using SiraUtil.Zenject;
 using UnityEngine;
 using Zenject;
 
-namespace Shaffuru.GameLogic {
+namespace ShredSaber.GameLogic {
 	class QueueProcessor : ITickable {
 		readonly MapPool mapPool;
 		readonly BeatmapLoader beatmapLoader;
@@ -69,7 +69,7 @@ namespace Shaffuru.GameLogic {
 		// switch is initiated.
 		public volatile bool isBossSwitch;
 
-		public event Action<ShaffuruSong, LoadedDifficultyBeatmap, IReadonlyBeatmapData> switchedToNewSong;
+		public event Action<ShredSaberSong, LoadedDifficultyBeatmap, IReadonlyBeatmapData> switchedToNewSong;
 
 		public async void Tick() {
 			// Dont start a new switch while the previous transition is still running - with long
@@ -118,7 +118,7 @@ namespace Shaffuru.GameLogic {
 			if(audioTimeSyncControllerWrapper.songLength - audioTimeSyncControllerWrapper.songTime <= 5f)
 				return false;
 
-			ShaffuruSong queuedSong;
+			ShredSaberSong queuedSong;
 			try {
 				queuedSong = songQueueManager.GetNextSong(MaxSongDuration());
 			} catch (Exception ex) {
@@ -142,7 +142,7 @@ namespace Shaffuru.GameLogic {
 			return true;
 		}
 
-		async Task SwitchAfterFail(ShaffuruSong song, float pauseSeconds) {
+		async Task SwitchAfterFail(ShredSaberSong song, float pauseSeconds) {
 			try {
 				// Dissolve whatever is still in flight, then pause before the next song starts
 				// loading - the fail-skip passes the fixed FailGapSeconds (with the failed song's
@@ -199,7 +199,7 @@ namespace Shaffuru.GameLogic {
 		/// Picks one of the failed songs (persisted failed tier) that is still in the current map
 		/// pool at random - the final boss candidate. Null when there is none.
 		/// </summary>
-		ShaffuruSong PickFinalBossSong() {
+		ShredSaberSong PickFinalBossSong() {
 			if(mapPool.filteredLevels == null)
 				return null;
 
@@ -223,7 +223,7 @@ namespace Shaffuru.GameLogic {
 				return null;
 
 			var l = candidates[rngSource.Value.Next(candidates.Count)];
-			return new ShaffuruSong(l.level.levelID, l.GetRandomValidDiff());
+			return new ShredSaberSong(l.level.levelID, l.GetRandomValidDiff());
 		}
 
 		/// <summary>
@@ -244,7 +244,7 @@ namespace Shaffuru.GameLogic {
 			currentSongFailed = true;
 		}
 
-		public async Task SwitchToNewSong(ShaffuruSong song) {
+		public async Task SwitchToNewSong(ShredSaberSong song) {
 			LoadedDifficultyBeatmap outDiff = null;
 			IReadonlyBeatmapData outBeatmap = null;
 			LoadBeatmapLevelDataResult loadedBeatmap = default;
@@ -328,7 +328,7 @@ namespace Shaffuru.GameLogic {
 			switchToNextBeatmapAt = audioTimeSyncControllerWrapper.songTime + length + Config.Instance.transition_reactionTime * 0.5f;
 
 			// Length + 0.5 for cases where loading the map takes a bit longer for some reason
-			var playedSong = new ShaffuruSong(song.levelId, outDiff.difficulty, startTime, length + 0.5f, song.source);
+			var playedSong = new ShredSaberSong(song.levelId, outDiff.difficulty, startTime, length + 0.5f, song.source);
 
 			// If the previous song wasnt the one that got failed, it played to completion = cleared:
 			// record it for the completion rate and drop any failed mark it carried from earlier

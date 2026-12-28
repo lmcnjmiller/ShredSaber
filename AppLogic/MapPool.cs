@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
-using Shaffuru.MenuLogic;
-using Shaffuru.Util;
+using ShredSaber.MenuLogic;
+using ShredSaber.Util;
 using SiraUtil.Zenject;
 
-namespace Shaffuru.AppLogic {
+namespace ShredSaber.AppLogic {
 	class MapPool : IDisposable {
 		readonly BeatmapLevelsModel beatmapLevelsModel;
 		static System.Random rngSource;

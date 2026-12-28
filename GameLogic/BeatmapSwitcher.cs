@@ -4,11 +4,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using HarmonyLib;
-using Shaffuru.HarmonyPatches;
+using ShredSaber.HarmonyPatches;
 using UnityEngine;
 using Zenject;
 
-namespace Shaffuru.GameLogic {
+namespace ShredSaber.GameLogic {
 	class BeatmapSwitcher : IDisposable {
 		static readonly IPA.Utilities.FieldAccessor<BeatmapDataCallbackWrapper, float>.Accessor SETTER_BeatmapDataCallbackWrapper_aheadTime 
 			= IPA.Utilities.FieldAccessor<BeatmapDataCallbackWrapper, float>.GetAccessor(nameof(BeatmapDataCallbackWrapper.aheadTime));

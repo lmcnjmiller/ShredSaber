@@ -4,13 +4,13 @@ using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using BGLib.Polyglot;
-using Shaffuru.AppLogic;
-using Shaffuru.GameLogic;
+using ShredSaber.AppLogic;
+using ShredSaber.GameLogic;
 using SiraUtil.Zenject;
 using UnityEngine;
 using Zenject;
 
-namespace Shaffuru.MenuLogic {
+namespace ShredSaber.MenuLogic {
 	static class BeatmapLevelDataSOExtensions {
 		public static void SetJsonData(this BeatmapLevelDataSO beatmapLevelData, string json) {
 			beatmapLevelData.SetDifficultyBeatmapSets(new[] {
@@ -22,7 +22,7 @@ namespace Shaffuru.MenuLogic {
 	}
 
 	class Anlasser {
-		public const string LevelIdPrefix = "___Shaffuru_";
+		public const string LevelIdPrefix = "___ShredSaber_";
 
 		readonly PlayerDataModel playerDataModel;
 		readonly MenuTransitionsHelper menuTransitionsHelper;
@@ -30,7 +30,7 @@ namespace Shaffuru.MenuLogic {
 		readonly PlayedSongList playedSongList;
 
 
-		static int lastShaffuruMapLength = 0;
+		static int lastShredSaberMapLength = 0;
 		public static BeatmapLevel beatmapLevel { get; private set; }
 		public readonly static BeatmapLevelDataSO beatmapLevelData = ScriptableObject.CreateInstance<BeatmapLevelDataSO>();
 		
@@ -67,14 +67,14 @@ namespace Shaffuru.MenuLogic {
 			if(lengthSeconds > 120 * 60)
 				throw new ArgumentOutOfRangeException();
 
-			if(lastShaffuruMapLength != lengthSeconds) {
+			if(lastShredSaberMapLength != lengthSeconds) {
 				if(beatmapLevelData.songAudioClip != null)
 					GameObject.Destroy(beatmapLevelData.songAudioClip);
 
 				var audioClip = AudioClip.Create("", lengthSeconds * 1000, 1, 1000, false);
 
 				beatmapLevelData.SetAudioClip(audioClip);
-				lastShaffuruMapLength = lengthSeconds;
+				lastShredSaberMapLength = lengthSeconds;
 			}
 
 			const float bpm = 13.37f;
@@ -92,10 +92,10 @@ namespace Shaffuru.MenuLogic {
 				0,
 				false,
 				$"{LevelIdPrefix}{lengthSeconds}",
-				$"Nicks Mod ({lengthSeconds / 60} Minutes)",
+				$"ShredSaber ({lengthSeconds / 60} Minutes)",
 				"",
-				"Kinsi55",
-				new[] { "Kinsi55" },
+				"lmcnjmiller",
+				new[] { "lmcnjmiller" },
 				new string[] { },
 				bpm,
 				-6f,
@@ -106,7 +106,7 @@ namespace Shaffuru.MenuLogic {
 				PlayerSensitivityFlag.Safe,
 				new StaticPreviewMediaData(SongCore.Loader.defaultCoverImage, beatmapLevelData.songAudioClip),
 				new Dictionary<(BeatmapCharacteristicSO, BeatmapDifficulty), BeatmapBasicData>() {
-					{ (standardCharacteristic, BeatmapDifficulty.ExpertPlus), new BeatmapBasicData(10, 0, defaultEnvironment, null, 0, 0, 0, 0, new[] { "Kinsi55" }, new string[] { }) }
+					{ (standardCharacteristic, BeatmapDifficulty.ExpertPlus), new BeatmapBasicData(10, 0, defaultEnvironment, null, 0, 0, 0, 0, new[] { "lmcnjmiller" }, new string[] { }) }
 				}
 			);
 		}
@@ -143,7 +143,7 @@ namespace Shaffuru.MenuLogic {
 			});
 
 			menuTransitionsHelper.StartStandardLevel(
-				"Nicks Mod",
+				"ShredSaber",
 				new BeatmapKey(beatmapLevel.levelID, standardCharacteristic, BeatmapDifficulty.ExpertPlus),
 				beatmapLevel,
 				beatmapLevelData,

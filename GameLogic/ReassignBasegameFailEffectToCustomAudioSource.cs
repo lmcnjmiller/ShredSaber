@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Zenject;
 
-namespace Shaffuru.GameLogic {
+namespace ShredSaber.GameLogic {
 	class ReassignBasegameFailEffectToCustomAudioSource : IInitializable {
 		readonly CustomAudioSource customAudioSource = null;
 		readonly GameSongController gameSongController = null;

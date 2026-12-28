@@ -2,12 +2,12 @@ using System;
 using System.Linq;
 using BeatSaberMarkupLanguage.FloatingScreen;
 using HMUI;
-using Shaffuru.AppLogic;
+using ShredSaber.AppLogic;
 using TMPro;
 using UnityEngine;
 using Zenject;
 
-namespace Shaffuru.GameLogic {
+namespace ShredSaber.GameLogic {
 	/// <summary>
 	/// Next-song title splash: when a new song switches in (normal transition or fail-skip),
 	/// briefly shows the song's title on a floating screen in front of the player.
@@ -84,7 +84,7 @@ namespace Shaffuru.GameLogic {
 			queueProcessor.switchedToNewSong += OnSwitched;
 		}
 
-		void OnSwitched(ShaffuruSong song, LoadedDifficultyBeatmap beatmap, IReadonlyBeatmapData beatmapData) {
+		void OnSwitched(ShredSaberSong song, LoadedDifficultyBeatmap beatmap, IReadonlyBeatmapData beatmapData) {
 			var level = beatmap?.level;
 			var isBoss = queueProcessor.isBossSwitch;
 
@@ -226,7 +226,7 @@ namespace Shaffuru.GameLogic {
 
 			// Enhancements-style display: a BSML FloatingScreen hosting a BSML view
 			_screen = FloatingScreen.CreateFloatingScreen(new Vector2(ScreenWidth, ScreenHeight), false, pos, rot);
-			_screen.gameObject.name = "Nicks Mod Song Splash";
+			_screen.gameObject.name = "ShredSaber Song Splash";
 			_baseScreenScale = _screen.transform.localScale;
 
 			// 2D source for the boss sting - constant volume, plays in both ears regardless
@@ -342,7 +342,7 @@ namespace Shaffuru.GameLogic {
 				data[i] = sample * env * 0.12f;
 			}
 
-			var clip = AudioClip.Create("Nicks Mod Boss Sting", samples, 1, rate, false);
+			var clip = AudioClip.Create("ShredSaber Boss Sting", samples, 1, rate, false);
 			clip.SetData(data, 0);
 			return clip;
 		}

@@ -11,14 +11,14 @@ using BeatSaberMarkupLanguage.Components.Settings;
 using BeatSaberMarkupLanguage.Parser;
 using BeatSaberMarkupLanguage.ViewControllers;
 using HMUI;
-using Shaffuru.AppLogic;
+using ShredSaber.AppLogic;
 using TMPro;
 using UnityEngine;
 using Zenject;
 
-namespace Shaffuru.MenuLogic.UI {
+namespace ShredSaber.MenuLogic.UI {
 	[HotReload(RelativePathToLayout = @"Views/setup.bsml")]
-	[ViewDefinition("Shaffuru.MenuLogic.UI.Views.setup.bsml")]
+	[ViewDefinition("ShredSaber.MenuLogic.UI.Views.setup.bsml")]
 	class SetupUI : BSMLAutomaticViewController {
 		static Config config => Config.Instance;
 		static SongFilteringConfig songFilterConfig => Config.Instance.songFilteringConfig;
@@ -143,7 +143,7 @@ namespace Shaffuru.MenuLogic.UI {
 		}
 
 
-		readonly string version = $"Version {Assembly.GetExecutingAssembly().GetName().Version.ToString(3)} by Kinsi55";
+		readonly string version = $"Version {Assembly.GetExecutingAssembly().GetName().Version.ToString(3)} by lmcnjmiller";
 
 		[UIComponent("sponsorsText")] readonly CurvedTextMeshPro sponsorsText = null;
 		void OpenSponsorsLink() => Process.Start("https://github.com/sponsors/kinsi55");
@@ -165,6 +165,6 @@ namespace Shaffuru.MenuLogic.UI {
 		}
 
 		[UIAction("OpenWeightsClicked")]
-		void OpenWeightsClicked() => ShaffuruFlowCoordinator.ShowWeights();
+		void OpenWeightsClicked() => ShredSaberFlowCoordinator.ShowWeights();
 	}
 }

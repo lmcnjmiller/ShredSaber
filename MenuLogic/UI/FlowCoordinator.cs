@@ -3,13 +3,13 @@ using System.Collections;
 using BeatSaberMarkupLanguage;
 using BeatSaberMarkupLanguage.MenuButtons;
 using HMUI;
-using Shaffuru.AppLogic;
+using ShredSaber.AppLogic;
 using UnityEngine;
 using Zenject;
 using static SelectLevelCategoryViewController;
 
-namespace Shaffuru.MenuLogic.UI {
-	class ShaffuruFlowCoordinator : FlowCoordinator, IInitializable {
+namespace ShredSaber.MenuLogic.UI {
+	class ShredSaberFlowCoordinator : FlowCoordinator, IInitializable {
 		[Inject] readonly SetupUI ui = null;
 		[Inject] readonly ResultUI resultui = null;
 		[Inject] readonly SongWeightsUI weightsui = null;
@@ -19,7 +19,7 @@ namespace Shaffuru.MenuLogic.UI {
 
 		protected override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
 			if(firstActivation) {
-				SetTitle("Nicks Mod Setup");
+				SetTitle("ShredSaber Setup");
 				showBackButton = true;
 
 				anlasser.finishedOrFailedCallback += ShowResultView;
@@ -60,20 +60,20 @@ namespace Shaffuru.MenuLogic.UI {
 		}
 
 		private void Resultui_closed() {
-			SetTitle("Nicks Mod Setup");
+			SetTitle("ShredSaber Setup");
 			ProvideInitialViewControllers(ui, gameplaySetupViewController);
 			ReopenHack();
 		}
 
 		private void Weightsui_closed() {
-			SetTitle("Nicks Mod Setup");
+			SetTitle("ShredSaber Setup");
 			ProvideInitialViewControllers(ui, gameplaySetupViewController);
 			ReopenHack();
 		}
 
 		// Song weights panel (Queue tab button) - full-screen view like the result screen
 		public void ShowWeightsView() {
-			SetTitle("Nicks Mod - Song Weights");
+			SetTitle("ShredSaber - Song Weights");
 			ProvideInitialViewControllers(weightsui);
 			ReopenHack();
 		}
@@ -97,20 +97,20 @@ namespace Shaffuru.MenuLogic.UI {
 		}
 
 		public void ShowResultView(LevelCompletionResults levelCompletionResults) {
-			SetTitle("Nicks Mod Result");
+			SetTitle("ShredSaber Result");
 			resultui.Setup(levelCompletionResults, playedSongList);
 			ProvideInitialViewControllers(resultui);
 			ReopenHack();
 		}
 
-		static ShaffuruFlowCoordinator instance;
+		static ShredSaberFlowCoordinator instance;
 
 		// Called by the setup UI's "View / edit song weights" button
 		internal static void ShowWeights() => instance?.ShowWeightsView();
 
 		public void Initialize() {
 			if(instance == null)
-				MenuButtons.Instance.RegisterButton(new MenuButton("Nicks Mod", " iufrkjedsfios", () => {
+				MenuButtons.Instance.RegisterButton(new MenuButton("ShredSaber", " iufrkjedsfios", () => {
 					instance.gameplaySetupViewController.Setup(true, true, true, false, PlayerSettingsPanelController.PlayerSettingsPanelLayout.Singleplayer);
 					instance.ShowSetupView();
 				}, true));

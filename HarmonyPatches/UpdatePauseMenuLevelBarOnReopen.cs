@@ -1,7 +1,7 @@
 ﻿using HarmonyLib;
 using SiraUtil.Affinity;
 
-namespace Shaffuru.HarmonyPatches {
+namespace ShredSaber.HarmonyPatches {
 	class UpdatePauseMenuLevelBarOnReopen : IAffinity {
 		[AffinityPatch(typeof(PauseMenuManager), nameof(PauseMenuManager.ShowMenu))]
 		[AffinityPostfix]

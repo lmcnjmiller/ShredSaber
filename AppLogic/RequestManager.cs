@@ -2,12 +2,12 @@
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
-using Shaffuru.Util;
+using ShredSaber.Util;
 using Unity.Jobs;
 using Zenject;
-using static Shaffuru.AppLogic.MapPool;
+using static ShredSaber.AppLogic.MapPool;
 
-namespace Shaffuru.AppLogic {
+namespace ShredSaber.AppLogic {
 	class RequestManager : IInitializable, IDisposable {
 		readonly SongQueue songQueue;
 
@@ -43,7 +43,7 @@ namespace Shaffuru.AppLogic {
 				return;
 
 			if(chatHandler == null) {
-				Msg("Nicks Mod is not initialized", sender, channel);
+				Msg("ShredSaber is not initialized", sender, channel);
 				return;
 			}
 
@@ -76,7 +76,7 @@ namespace Shaffuru.AppLogic {
 		public class RequestResultSong {
 			public bool requiredDownload = false;
 			public string theKeyAndPossiblyMapName;
-			public ShaffuruSong shaffuruSong;
+			public ShredSaberSong shredSaberSong;
 		}
 
 
@@ -84,7 +84,7 @@ namespace Shaffuru.AppLogic {
 
 		public async Task<RequestResultSong> ProcessRequest(string sender, string message, string[] split, Action<string> sendResponse, bool respondForDownload = true) {
 			if(mapPool.filteredLevels == null || SongDetailsUtil.instance == null) {
-				sendResponse("Nicks Mod is not initialized");
+				sendResponse("ShredSaber is not initialized");
 				return null;
 			}
 
@@ -231,7 +231,7 @@ namespace Shaffuru.AppLogic {
 					}
 
 					return new RequestResultSong() {
-						shaffuruSong = new ShaffuruSong(levelId, diff, startTime, null, sender),
+						shredSaberSong = new ShredSaberSong(levelId, diff, startTime, null, sender),
 						requiredDownload = mapNeedsDownload,
 						theKeyAndPossiblyMapName = theKeyAndPossiblyMapName
 					};
@@ -244,14 +244,14 @@ namespace Shaffuru.AppLogic {
 		async void MainHandler(string sender, string message, string[] split, Action<string> sendResponse) {
 			var ssong = await ProcessRequest(sender, message, split, sendResponse);
 
-			if(ssong?.shaffuruSong == null)
+			if(ssong?.shredSaberSong == null)
 				return;
 
-			var queued = songQueue.EnqueueSong(ssong.shaffuruSong);
+			var queued = songQueue.EnqueueSong(ssong.shredSaberSong);
 
 			if(queued) {
 				if(!ssong.requiredDownload)
-					sendResponse($"Queued {ssong.theKeyAndPossiblyMapName} ({(BeatmapDifficulty)ssong.shaffuruSong.diffIndex})");
+					sendResponse($"Queued {ssong.theKeyAndPossiblyMapName} ({(BeatmapDifficulty)ssong.shredSaberSong.diffIndex})");
 			} else {
 				sendResponse($"Couldn't queue {split[1]} (Unknown error)");
 			}

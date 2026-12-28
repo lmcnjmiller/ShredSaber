@@ -9,7 +9,7 @@ using UnityEngine;
 using UnityEngine.Audio;
 using Zenject;
 
-namespace Shaffuru.GameLogic {
+namespace ShredSaber.GameLogic {
 	class CustomAudioSource {
 		readonly AudioMixerGroup mixer;
 		readonly float defaultPitch = 0;

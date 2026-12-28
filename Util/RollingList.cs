@@ -2,7 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 
-namespace Shaffuru.Util {
+namespace ShredSaber.Util {
 	// Ring buffer which drops the oldest item once full. Optionally keeps a map of its items so Contains() is O(1)
 	class RollingList<T> : IEnumerable<T> {
 		readonly object _lock = new object();

@@ -1,10 +1,10 @@
 using System;
 using IPA.Utilities;
-using Shaffuru.GameLogic;
+using ShredSaber.GameLogic;
 using SiraUtil.Affinity;
 using Zenject;
 
-namespace Shaffuru.HarmonyPatches {
+namespace ShredSaber.HarmonyPatches {
 	/*
 	 * When the player fails (energy reaches 0) the base game ends the level - and with it the session.
 	 * If skipping failed songs is enabled, the current song gets skipped to the next one using the
