@@ -86,6 +86,11 @@ namespace ShredSaber {
 
 		public bool random_prefer_top_diff = false;
 
+		// Workout length in minutes - the "Workout length" slider at the bottom of the setup
+		// menu. Persisted so the chosen length is remembered between sessions (slider range
+		// 3-120, enforced by Sanitize; the fake beatmap builder rejects > 120 minutes)
+		public int workout_length_minutes = 30;
+
 		// Floating in-game info panel to the right of the player during a session
 		public bool show_session_info = false;
 		// Brief title splash in front of the player when a new song switches in
@@ -134,6 +139,11 @@ namespace ShredSaber {
 				max_session_overtime = 600;
 			else if(max_session_overtime < 0)
 				max_session_overtime = 0;
+
+			if(workout_length_minutes > 120)
+				workout_length_minutes = 120;
+			else if(workout_length_minutes < 3)
+				workout_length_minutes = 3;
 		}
 
 		static readonly string configPath = Path.Combine(UnityGame.UserDataPath, $"{typeof(Config).Namespace}.json");

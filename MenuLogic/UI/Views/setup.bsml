@@ -93,6 +93,11 @@
 			</modifier-container>
 		</tab>
 	</vertical>
+	<vertical horizontal-fit='Unconstrained' pad='1' pad-top='3' child-expand-height='false'>
+		<slider-setting value='playDuration' text='Workout length' integer-only='true' min='3' max='120' increment='1' formatter='PlayTimeFormatter' apply-on-change='true' show-buttons='true'
+			hover-hint='How long you want to shred for - remembered between sessions'
+		/>
+	</vertical>
 	<horizontal preferred-height='12' bg='round-rect-panel' pad='1'>
 		<vertical preferred-width='33.3'>
 			<text text="~version" align="Center" font-size="3" font-color="#CC6E3B"/>
@@ -134,9 +139,6 @@
 			</horizontal>
 			<vertical horizontal-fit='Unconstrained' pad='2' spacing='2' child-expand-height='false' min-height='30'>
 				<text id='label_songCount' text='0 songs ready' align='Center'/>
-				<slider-setting value='playDuration' text='Workout length' integer-only='true' min='3' max='120' increment='1' formatter='PlayTimeFormatter' apply-on-change='true' show-buttons='true'
-					hover-hint='How long you want to shred for'
-				/>
 			</vertical>
 			<horizontal anchor-min-y='-0.98' anchor-pos-y='10' ignore-layout='true'>
 				<primary-button id='button_startLevel' on-click='StartGame' text='Start' min-width='20' interactable='false'/>

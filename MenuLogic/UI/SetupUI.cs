@@ -122,7 +122,12 @@ namespace ShredSaber.MenuLogic.UI {
 			}
 		}
 
-		[UIValue("playDuration")] int playDuration = 3;
+		// "Workout length" slider (bottom of the setup menu). Proxies Config.workout_length_minutes
+		// so the chosen length is written to the config and remembered between sessions
+		[UIValue("playDuration")] int playDuration {
+			get => config.workout_length_minutes;
+			set => config.workout_length_minutes = Mathf.Clamp(value, 3, 120);
+		}
 		string PlayTimeFormatter(int mins) => mins == 69 ? "69 Nice!" : mins == 96 ? "96.41 的笑容都没你的" : $"{mins} Minutes";
 
 		[UIAction("StartGame")]
