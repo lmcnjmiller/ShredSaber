@@ -86,8 +86,6 @@ namespace ShredSaber {
 
 		public bool random_prefer_top_diff = false;
 
-		public int ramclearer_frequency = 20;
-
 		// Floating in-game info panel to the right of the player during a session
 		public bool show_session_info = false;
 		// Brief title splash in front of the player when a new song switches in
@@ -123,11 +121,6 @@ namespace ShredSaber {
 
 			if(jumpcut_minSeconds < 5)
 				jumpcut_minSeconds = 5;
-
-			if(ramclearer_frequency > 50)
-				ramclearer_frequency = 50;
-			else if(ramclearer_frequency < 20)
-				ramclearer_frequency = 20;
 
 			if(transition_gracePeriod > 1.2f)
 				transition_gracePeriod = 1.2f;

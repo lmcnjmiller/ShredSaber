@@ -10,6 +10,11 @@ namespace ShredSaber.GameLogic {
 
 		static int cleanSkips = 0;
 
+		// RAM cleaning stays paused for the first clearFrequency * 2 song switches, then runs
+		// on every switch (BeatmapSwitcher adds a "30+ s remaining" guard). Fixed at 25 - the
+		// menu slider and the ramclearer_frequency config field were removed 2026-12-28
+		const int clearFrequency = 25;
+
 		const string clearingText = "Clearing RAM so your PC\ndoesn't explode <color=#FC5>😁</color>\n\nLag right now is normal <color=#FC5>👍</color>\n";
 
 		GameObject cleanInfoText;
@@ -34,7 +39,7 @@ namespace ShredSaber.GameLogic {
 
 		public bool TrySkip() {
 			// TODO: Maybe in addition to requiring at least N maps to have been played, check if free system memory is actually low
-			return cleanSkips++ < Config.Instance.ramclearer_frequency * 2;
+			return cleanSkips++ < clearFrequency * 2;
 		}
 
 		internal static void AddWeight(int weight) {

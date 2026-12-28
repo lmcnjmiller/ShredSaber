@@ -35,7 +35,7 @@
 			</modifier-container>
 		</tab>
 		<tab tags='tabs' tab-name='Workout'>
-			<modifier-container child-expand-width='true' horizontal-fit='PreferredSize' child-control-height='true' preferred-width='90'>
+			<modifier-container child-expand-width='true' horizontal-fit='PreferredSize'>
 				<macro.as-host host='config'>
 					<slider-setting value='transition_reactionTime' text='Song transition (seconds)' word-wrapping='false' min='0.3' max='10' increment='0.01' apply-on-change='true'
 						hover-hint='How long the switch between two songs takes - longer gives more breathing room, the first notes of the next song arrive later'
@@ -52,13 +52,7 @@
 					<toggle-setting value='final_boss_mode' text='Final Boss mode' apply-on-change='true'
 						hover-hint='When your workout length runs out and the last song finished, play one of your failed songs as a final boss battle instead of ending the session - announced with a BOSS BATTLE splash. Clear it to finish strong; failing it ends the session. With no failed songs available the session ends as usual'
 					/>
-					<slider-setting value='ramclearer_frequency' text='RAM clearing frequency' apply-on-change='true' min='25' max='50' integer-only='true'
-						hover-hint='After how many played songs the RAM should be cleared'
-					/>
 				</macro.as-host>
-				<text color="#EEC" font-size="4" align="Center" word-wrapping="true"
-					text="⚠ Don't go much above 35 unless you run almost nothing in the background or have 32GB of RAM"
-				/>
 			</modifier-container>
 		</tab>
 		<tab tags='tabs' tab-name='Progress'>
