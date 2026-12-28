@@ -76,6 +76,11 @@ namespace ShredSaber.AppLogic {
 		public IReadOnlyDictionary<string, int> requestableLevels { get; private set; }
 		public bool isFilteredByPlaylist { get; private set; } = false;
 
+		// Per-(song, difficulty) intensity scores for the selection modes - rebuilt whenever the
+		// pool is (re)processed. Null until the first ProcessBeatmapPool completed; the picker
+		// falls back to plain random selection when its missing
+		public SongDifficultyIndex DifficultyIndex { get; private set; }
+
 		public bool LevelHashRequestable(string hash) => requestableLevels.ContainsKey(hash);
 		public string GetHashFromBeatsaverId(string mapKey) {
 			if(SongDetailsUtil.instance != null && SongDetailsUtil.instance.songs.FindByMapId(mapKey, out var song))
@@ -86,6 +91,7 @@ namespace ShredSaber.AppLogic {
 		public void Clear() {
 			filteredLevels = null;
 			requestableLevels = null;
+			DifficultyIndex = null;
 		}
 
 		public void Dispose() => Clear();
@@ -331,6 +337,16 @@ namespace ShredSaber.AppLogic {
 
 			this.filteredLevels = newFilteredLevels;
 			this.requestableLevels = newRequestableLevels;
+
+			// Intensity scores for the selection modes (Progressive / Interval / ...). Built from
+			// the same SongDetails data the advanced filters use - a failure here must not break
+			// the pool, the picker just falls back to neutral scores
+			try {
+				DifficultyIndex = SongDifficultyIndex.Build(newFilteredLevels);
+			} catch (Exception ex) {
+				DifficultyIndex = null;
+				Plugin.Log.Warn("Failed to build the song difficulty index - selection modes will pick neutrally: " + ex.Message);
+			}
 		}
 	}
 }

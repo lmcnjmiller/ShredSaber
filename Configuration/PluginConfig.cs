@@ -86,6 +86,13 @@ namespace ShredSaber {
 
 		public bool random_prefer_top_diff = false;
 
+		// How songs are picked during a session - one of SelectionModes, steered by the
+		// SongDifficultyIndex intensity scores (see SongQueueManager for what each mode does).
+		// "Random" preserves the classic shuffle; validated in Sanitize
+		public string selection_mode = "Random";
+
+		public static readonly string[] SelectionModes = { "Random", "Progressive", "Descending", "Interval", "Balanced" };
+
 		// Workout length in minutes - the "Workout length" slider at the bottom of the setup
 		// menu. Persisted so the chosen length is remembered between sessions (slider range
 		// 3-120, enforced by Sanitize; the fake beatmap builder rejects > 120 minutes)
@@ -144,6 +151,10 @@ namespace ShredSaber {
 				workout_length_minutes = 120;
 			else if(workout_length_minutes < 3)
 				workout_length_minutes = 3;
+
+			// Unknown / missing mode values fall back to the classic shuffle
+			if(string.IsNullOrEmpty(selection_mode) || Array.IndexOf(SelectionModes, selection_mode) < 0)
+				selection_mode = "Random";
 		}
 
 		static readonly string configPath = Path.Combine(UnityGame.UserDataPath, $"{typeof(Config).Namespace}.json");

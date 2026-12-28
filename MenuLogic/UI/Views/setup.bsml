@@ -36,6 +36,9 @@
 		</tab>
 		<tab tags='tabs' tab-name='Workout'>
 			<modifier-container child-expand-width='true' horizontal-fit='PreferredSize'>
+				<dropdown-list-setting id='dropdown_selectionMode' value='selection_mode' choices='selectionModes' text='Session mode' apply-on-change='true'
+					hover-hint='How songs are picked during the workout. Random: pure shuffle. Progressive: starts easy and ramps up to the hardest songs near the end. Descending: the mirror - hardest songs first, cooldown at the end. Interval: alternates hard work songs with easy rest songs, opening with an easy warm-up. Balanced: never two brutal songs back to back. Difficulty is measured from each maps note density and obstacles'
+				/>
 				<macro.as-host host='config'>
 					<slider-setting value='transition_reactionTime' text='Song transition (seconds)' word-wrapping='false' min='0.3' max='10' increment='0.01' apply-on-change='true'
 						hover-hint='How long the switch between two songs takes - longer gives more breathing room, the first notes of the next song arrive later'

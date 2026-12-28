@@ -32,6 +32,11 @@ namespace ShredSaber.MenuLogic.UI {
 		[UIValue("playlists")] List<object> playlists = null;
 		[UIComponent("dropdown_playlist")] readonly DropDownListSetting playlistDropdown = null;
 
+		// "Session mode" dropdown (Workout tab). Proxies Config.selection_mode - the picker
+		// (SongQueueManager) steers song selection by it
+		string selection_mode { get => Config.Instance.selection_mode; set => Config.Instance.selection_mode = value; }
+		[UIValue("selectionModes")] readonly List<object> selectionModes = new List<object>(Config.SelectionModes);
+
 
 		[UIValue("hideOlderThanOptions")] static List<DateTime> hideOlderThanOptions => Config.hideOlderThanOptions;
 		static int hideOlderThanOptionsCount => Config.hideOlderThanOptions.Count - 1;
