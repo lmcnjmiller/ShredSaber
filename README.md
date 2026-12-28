@@ -4,6 +4,8 @@
 
 Pick a duration and ShredSaber keeps feeding you songs from your downloaded library — shuffle-style, with workout-friendly quality of life: failures don't end your session, song selection keeps track of your performance, and the session always lets your current song finish.
 
+**Compatible with — and tested on — Beat Saber 1.40.8.**
+
 > ShredSaber is built on [Shaffuru](https://github.com/kinsi55/BeatSaber_Shaffuru) by Kinsi55 (MIT License) — huge thanks to the original author. This is a modified fork with its own identity and feature set.
 
 ### Features
