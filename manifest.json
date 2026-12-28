@@ -2,7 +2,7 @@
     "id": "ShredSaber",
     "name": "ShredSaber",
     "author": "lmcnjmiller",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Endless workout mode - shuffle your downloaded songs, skip the failures, and finish with a Final Boss battle",
     "gameVersion": "1.40.8",
     "dependsOn": {
