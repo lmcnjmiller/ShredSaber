@@ -58,6 +58,10 @@
 		<Copy SourceFiles="$(OutputAssemblyName).dll" DestinationFiles="$(ProjectDir)$(ArtifactDestination)\Plugins\$(AssemblyName).dll" />
 	</Target>
 	<!--Creates a BeatMods compliant zip file with the release.-->
+	<!--Copies manifest + docs into the artifact folder so the release zip is install-ready (ModAssistant compatible).-->
+	<Target Name="CopyReleaseDocs" BeforeTargets="ZipRelease" Condition="'$(DisableZipRelease)' != 'True' AND '$(Configuration)' == 'Release' AND '$(BSMTTaskAssembly)' != ''">
+		<Copy SourceFiles="$(ProjectDir)manifest.json;$(ProjectDir)README.md;$(ProjectDir)LICENSE" DestinationFolder="$(ArtifactDestination)" />
+	</Target>
 	<Target Name="ZipRelease" AfterTargets="Build" Condition="'$(DisableZipRelease)' != 'True' AND '$(Configuration)' == 'Release' AND '$(BSMTTaskAssembly)' != ''">
 		<PropertyGroup>
 			<!--Set 'ArtifactName' if it failed before.-->
