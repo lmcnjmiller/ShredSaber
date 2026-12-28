@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using BeatSaberMarkupLanguage.FloatingScreen;
@@ -41,6 +42,10 @@ namespace Shaffuru.GameLogic {
 		// falling back to the fixed placement
 		const float GaugeSearchTimeout = 4f;
 		const float RefreshInterval = 0.4f;
+		// Progress bars are text overlays (see session-info.bsml): the fill string is N
+		// '=' characters covering the track text's first N characters. This must match
+		// the character count in the track texts in the .bsml.
+		const int BarSegments = 18;
 
 		struct PanelEntry {
 			public string levelId;
@@ -68,6 +73,8 @@ namespace Shaffuru.GameLogic {
 		float _nextFontRetry;
 		int _fontResolveAttempts;
 		bool _giveUpOnFont;
+		int _lastSongSegments = -1;
+		int _lastSessionSegments = -1;
 
 		public SessionInfoPanel(
 			QueueProcessor queueProcessor,
@@ -104,6 +111,9 @@ namespace Shaffuru.GameLogic {
 			} else if(!_screen.gameObject.activeSelf) {
 				_screen.gameObject.SetActive(true);
 			}
+
+			// Bars move smoothly every frame; the text block only rebuilds on the throttle below
+			UpdateBars();
 
 			if(Time.time - _lastRefresh < RefreshInterval)
 				return;
@@ -331,7 +341,7 @@ namespace Shaffuru.GameLogic {
 				? sessionLength - sessionTime
 				: Mathf.Max(0f, queueProcessor.switchToNextBeatmapAt - sessionTime);
 
-			sb.Append("Ends ~").Append(DateTime.Now.AddSeconds(remaining).ToString("HH:mm")).Append('\n');
+			sb.Append("Ends ~ ").Append(DateTime.Now.AddSeconds(remaining).ToString("h:mm tt", CultureInfo.InvariantCulture)).Append('\n');
 
 			sb.Append(played.Count).Append(" songs played");
 
@@ -343,6 +353,48 @@ namespace Shaffuru.GameLogic {
 			sb.Append('\n');
 
 			_view.InfoText = sb.ToString();
+		}
+
+		/// <summary>
+		/// Sets the song/session progress-bar fill strings (called every tick). Each fill is
+		/// N '=' characters covering the track text's first N characters (N =
+		/// round(progress * BarSegments)), so the bright fill overlays the dark track exactly.
+		/// Only pushes to the view when the segment count changes.
+		/// </summary>
+		void UpdateBars() {
+			if(_view == null)
+				return;
+
+			var sessionTime = audioTimeWrapper.songTime;
+			var sessionLength = audioTimeWrapper.songLength;
+
+			// Session progress - fills toward the timer, stays full during overtime
+			var sessionProgress = sessionLength > 0f ? Mathf.Clamp01(sessionTime / sessionLength) : 0f;
+
+			// Current-song progress - the song started at switchToNextBeatmapAt - length
+			var songProgress = 0f;
+
+			if(_history.Count > 0) {
+				var cur = _history[_history.Count - 1];
+
+				if(cur.length > 0f) {
+					var elapsed = Mathf.Clamp(sessionTime - (queueProcessor.switchToNextBeatmapAt - cur.length), 0f, cur.length);
+					songProgress = elapsed / cur.length;
+				}
+			}
+
+			var songSegments = Mathf.RoundToInt(songProgress * BarSegments);
+			var sessionSegments = Mathf.RoundToInt(sessionProgress * BarSegments);
+
+			if(songSegments != _lastSongSegments) {
+				_lastSongSegments = songSegments;
+				_view.SongBarText = new string('=', songSegments);
+			}
+
+			if(sessionSegments != _lastSessionSegments) {
+				_lastSessionSegments = sessionSegments;
+				_view.SessionBarText = new string('=', sessionSegments);
+			}
 		}
 
 		static string FormatTime(float seconds) {

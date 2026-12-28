@@ -12,6 +12,8 @@ namespace Shaffuru.GameLogic {
 	[ViewDefinition("Shaffuru.GameLogic.Views.session-info.bsml")]
 	class SessionInfoView : BSMLAutomaticViewController {
 		[UIComponent("info-text")] readonly TextMeshProUGUI infoText = null;
+		[UIComponent("song-label")] readonly TextMeshProUGUI songLabel = null;
+		[UIComponent("session-label")] readonly TextMeshProUGUI sessionLabel = null;
 
 		string _infoText = string.Empty;
 
@@ -35,13 +37,47 @@ namespace Shaffuru.GameLogic {
 			}
 		}
 
+		// Progress-bar fill strings (N underscores covering the track text's first N
+		// characters - same char/size/position in session-info.bsml so they overlay
+		// exactly). Bound to the fill texts' text attribute. Empty = bar empty.
+		string _songBarText = string.Empty;
+
+		[UIValue("song-bar-text")]
+		internal string SongBarText {
+			get => _songBarText;
+			set {
+				_songBarText = value;
+				NotifyPropertyChanged();
+			}
+		}
+
+		string _sessionBarText = string.Empty;
+
+		[UIValue("session-bar-text")]
+		internal string SessionBarText {
+			get => _sessionBarText;
+			set {
+				_sessionBarText = value;
+				NotifyPropertyChanged();
+			}
+		}
+
 		/// <summary>Font applied after parsing - BSML text elements have no font attribute.</summary>
 		internal TMP_FontAsset Font { get; set; }
 
 		[UIAction("#post-parse")]
 		void Parsed() {
-			if(Font != null && infoText != null)
+			if(Font == null)
+				return;
+
+			if(infoText != null)
 				infoText.font = Font;
+
+			if(songLabel != null)
+				songLabel.font = Font;
+
+			if(sessionLabel != null)
+				sessionLabel.font = Font;
 		}
 	}
 }

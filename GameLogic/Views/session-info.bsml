@@ -1,4 +1,17 @@
 <bg xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd">
-  <img id="panel-bg" img-color="#0D0D17B8" anchor-min="0 0" anchor-max="1 1" size-delta-x="0" size-delta-y="0" />
-  <text id="info-text" text="~info-text" font-size="~font-size" anchor-min="0 0" anchor-max="1 1" size-delta-x="-4" size-delta-y="-4" align="TopLeft" rich-text="false" word-wrapping="true" overflow-mode="Ellipsis" />
+  <img id="panel-bg" img-color="#0D0D17F0" anchor-min="0 0" anchor-max="1 1" size-delta-x="0" size-delta-y="0" />
+  <text id="info-text" text="~info-text" font-size="~font-size" anchor-min="0 0" anchor-max="1 1" size-delta-x="-4" size-delta-y="-4" align="TopLeft" bold="true" rich-text="false" word-wrapping="true" overflow-mode="Ellipsis" outline-width="0.35" outline-color="#000000" />
+
+  <!-- Duration bars are TEXT: <img> elements do not draw inside this FloatingScreen
+       view (both point- and stretch-anchored), while <text> does. Each bar = a dark
+       track text + a bright fill text at the SAME position/font-size/character - the
+       fill covers the track's first N '=' characters. BarSegments in SessionInfoPanel
+       must match the character count in the track texts below. -->
+  <text id="song-label" text="SONG" font-size="5" font-color="#7FDBFF" anchor-min="0 0" anchor-max="0 0" pivot="0 0.5" anchored-position="6 22" size-delta="28 7" align="Left" word-wrapping="false" outline-width="0.25" outline-color="#000000" />
+  <text id="song-bar-track" text="==================" font-size="7" font-color="#6E6E90" anchor-min="0 0" anchor-max="0 0" pivot="0 0.5" anchored-position="36 22" size-delta="95 9" align="Left" word-wrapping="false" outline-width="0.25" outline-color="#000000" />
+  <text id="song-bar-fill" text="~song-bar-text" font-size="7" font-color="#00D9FF" anchor-min="0 0" anchor-max="0 0" pivot="0 0.5" anchored-position="36 22" size-delta="95 9" align="Left" word-wrapping="false" outline-width="0.25" outline-color="#000000" />
+
+  <text id="session-label" text="SESSION" font-size="5" font-color="#FFD9A0" anchor-min="0 0" anchor-max="0 0" pivot="0 0.5" anchored-position="6 10" size-delta="28 7" align="Left" word-wrapping="false" outline-width="0.25" outline-color="#000000" />
+  <text id="session-bar-track" text="==================" font-size="7" font-color="#6E6E90" anchor-min="0 0" anchor-max="0 0" pivot="0 0.5" anchored-position="36 10" size-delta="95 9" align="Left" word-wrapping="false" outline-width="0.25" outline-color="#000000" />
+  <text id="session-bar-fill" text="~session-bar-text" font-size="7" font-color="#FFB300" anchor-min="0 0" anchor-max="0 0" pivot="0 0.5" anchored-position="36 10" size-delta="95 9" align="Left" word-wrapping="false" outline-width="0.25" outline-color="#000000" />
 </bg>
