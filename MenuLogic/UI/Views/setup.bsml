@@ -93,19 +93,18 @@
 			</modifier-container>
 		</tab>
 	</vertical>
-	<vertical vertical-fit='PreferredSize' preferred-height='12' horizontal-fit='Unconstrained' pad='1' child-expand-height='false'>
-		<slider-setting value='playDuration' text='Workout length' integer-only='true' min='3' max='120' increment='1' formatter='PlayTimeFormatter' apply-on-change='true' show-buttons='true'
-			hover-hint='How long you want to shred for - remembered between sessions'
-		/>
-	</vertical>
 	<horizontal preferred-height='12' bg='round-rect-panel' pad='1'>
-		<vertical preferred-width='33.3'>
+		<vertical preferred-width='20'>
 			<text text="~version" align="Center" font-size="3" font-color="#CC6E3B"/>
 		</vertical>
-		<vertical preferred-width='33.3'>
+		<vertical preferred-width='30'>
 			<primary-button on-click='StartWorkout' text='Start workout' vertical-fit='Unconstrained' horizontal-fit='Unconstrained'/>
 		</vertical>
-		<vertical preferred-width='33.3'/>
+		<vertical preferred-width='50'>
+			<slider-setting value='playDuration' text=' ' integer-only='true' min='3' max='120' increment='1' formatter='PlayTimeFormatter' apply-on-change='true' show-buttons='true' preferred-width='50'
+				hover-hint='Workout length - how long you want to shred for (remembered between sessions)'
+			/>
+		</vertical>
 	</horizontal>
 
 	<modal move-to-center='true' hide-event='CloseAdvancedFiltersModal' show-event='OpenAdvancedFiltersModal' size-delta-x='85' size-delta-y='71'>
