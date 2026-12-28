@@ -28,30 +28,6 @@
 				</macro.as-host>
 			</modifier-container>
 		</tab>
-		<tab tags='tabs' tab-name='Chat Commands'>
-			<modifier-container child-expand-width='true' horizontal-fit='PreferredSize' child-control-height='true'>
-				<text text='You need to have ChatCore or ChatPlex (BS+) installed and configured for Chat Commands to work!' color='grey' font-size='3.5' align='Center'/>
-
-				<macro.as-host host='config'>
-					<!--<toggle-setting value='chat_currentmap_enabled' text='Allow Getting current song (!chaoslink)' apply-on-change='true'/>-->
-					<toggle-setting value='chat_request_enabled' text='Allow Chat requests (!sr/!chaos [bsr code])' apply-on-change='true'/>
-					<toggle-setting value='chat_request_show_name' text='Show name of request song in Chat' apply-on-change='true'/>
-					<toggle-setting value='request_allowDownloading' text='Allow downloading of requested songs *' apply-on-change='true'
-						hover-hint='When a user requests a song that you have not downloaded yet should they be downloaded?'
-					/>
-					<toggle-setting value='request_allowSpecificDiff' text='Allow a specific difficulty to be requested' apply-on-change='true'
-						hover-hint='Usage: !sr 25f Normal or !sr 25f ExpertPlus 4:20'
-					/>
-					<toggle-setting value='request_allowSpecificTime' text='Allow a specific start time to be requested *²' apply-on-change='true'
-						hover-hint='Usage: !sr 25f 4:20 or !sr 25f Expert 4:20'
-					/>
-					<slider-setting value='request_limitPerUser' text='Max queued songs per user' integer-only='true' min='1' max='10' apply-on-change='true'/>
-				</macro.as-host>
-
-				<text text='* Not possible when you have a Playlist filter applied' color='cyan' font-size='3.5' align='Center'/>
-				<text text='*² Only respected when Jumpcut is enabled' color='cyan' font-size='3.5' align='Center'/>
-			</modifier-container>
-		</tab>
 		<tab tags='tabs' tab-name='Map Transition'>
 			<modifier-container child-expand-width='true' horizontal-fit='PreferredSize'>
 				<macro.as-host host='config'>
@@ -79,9 +55,6 @@
 		<tab tags='tabs' tab-name='Queue'>
 			<modifier-container child-expand-width='true' horizontal-fit='PreferredSize'>
 				<macro.as-host host='config'>
-					<slider-setting value='queue_sizeLimit' text='Queue size' integer-only='true' min='16' max='69' apply-on-change='true'
-						hover-hint='How many songs, overall, can be queued at the same time?'
-					/>
 					<slider-setting value='queue_requeueLimit' text='History size' integer-only='true' min='0' max='69' apply-on-change='true'
 						hover-hint='How many different songs must be played before a specific song can be played again? (This value is lowered as necessary depending on the amount of valid songs)'
 					/>
@@ -139,9 +112,7 @@
 		<vertical preferred-width='33.3'>
 			<primary-button on-click='PlayClicked' text='Play' vertical-fit='Unconstrained' horizontal-fit='Unconstrained'/>
 		</vertical>
-		<vertical preferred-width='33.3'>
-			<clickable-text text='♥ Support Kinsi55 (original author)' font-size="4" align="Center" click-event="OpenSponsorModal" on-click="OpenSponsorsModal"/>
-		</vertical>
+		<vertical preferred-width='33.3'/>
 	</horizontal>
 
 	<modal move-to-center='true' hide-event='CloseAdvancedFiltersModal' show-event='OpenAdvancedFiltersModal' size-delta-x='85' size-delta-y='71'>
@@ -181,23 +152,6 @@
 				<primary-button id='button_startLevel' on-click='StartGame' text='Start' min-width='20' interactable='false'/>
 				<button event-click='CloseStartModal' text='Close' min-width='20'/>
 			</horizontal>
-		</vertical>
-	</modal>
-			
-	<modal move-to-center='true' hide-event='CloseSponsorModal' show-event='OpenSponsorModal' size-delta-x='80' size-delta-y='81'>
-		<vertical horizontal-fit='Unconstrained' pad='4' pad-top='11'>
-			<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
-				<text text="ShredSaber - Sponsors" align='Center'/>
-			</horizontal>
-			<text text='Enjoying ShredSaber? Support the original Shaffuru author, Kinsi55:' align='Center'/>
-			<horizontal>
-				<primary-button text='Open Website on Desktop' on-click='OpenSponsorsLink'/>
-				<button text='Close' click-event='CloseSponsorModal'/>
-			</horizontal>
-			<text text='Current sponsors' align='Center'/>
-			<vertical horizontal-fit='Unconstrained' vertical-fit='Unconstrained' preferred-height='45'>
-				<text-page id='sponsorsText' text='Loading...'/>
-			</vertical>
 		</vertical>
 	</modal>
 </vertical>

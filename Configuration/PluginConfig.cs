@@ -52,7 +52,6 @@ namespace ShredSaber {
 		}
 
 
-		public int queue_sizeLimit = 32;
 		public int queue_requeueLimit = 32;
 		public bool performance_ordering_enabled = false;
 		// Persisted across sessions - songs that were failed stay deprioritized until cleared again
@@ -69,15 +68,6 @@ namespace ShredSaber {
 		// left alone, session logic like fail-skipping is unaffected). Defaults to on so the
 		// current behavior is preserved
 		public bool record_performance = true;
-
-		public bool chat_request_enabled = true;
-		public bool chat_request_show_name = true;
-		//public bool chat_currentmap_enabled = false;
-		public bool request_allowDownloading = false;
-		public bool request_allowSpecificDiff = false;
-		public bool request_allowSpecificTime = false;
-		public int request_limitPerUser = 2;
-
 
 		public SongFilteringConfig songFilteringConfig = new SongFilteringConfig();
 

@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
-using System.Net;
 using System.Reflection;
 using System.Threading.Tasks;
 using BeatSaberMarkupLanguage.Attributes;
@@ -26,7 +24,6 @@ namespace ShredSaber.MenuLogic.UI {
 		[Inject] readonly MapPool mapPool = null;
 		[Inject] readonly SongQueue songQueue = null;
 		[Inject] readonly PlayedSongList playedSongList = null;
-		[InjectOptional] readonly RequestManager requestManager = null;
 		[Inject] readonly Anlasser anlasser = null;
 
 		[UIParams] readonly BSMLParserParams parserParams = null;
@@ -117,7 +114,7 @@ namespace ShredSaber.MenuLogic.UI {
 				mapPool.SetFilterConfig(Config.Instance.songFilteringConfig);
 				await Task.Run(() => mapPool.ProcessBeatmapPool());
 				playable = (mapPool?.filteredLevels?.Count ?? 0);
-				filteredSongsLabel.text = $"{playable} Playable Levels ({(mapPool?.requestableLevels?.Count ?? 0)} on BeatSaver / requestable)";
+				filteredSongsLabel.text = $"{playable} Playable Levels";
 			} catch(Exception ex) {
 				filteredSongsLabel.text = $"Failed to build map pool";
 				Plugin.Log.Error("Failed to build map pool:");
@@ -125,7 +122,6 @@ namespace ShredSaber.MenuLogic.UI {
 				return;
 			}
 
-			requestManager?.SetDefaultHandler();
 			startLevelButton.interactable = playable > 0;
 
 			if(playable > 0) {
@@ -144,25 +140,6 @@ namespace ShredSaber.MenuLogic.UI {
 
 
 		readonly string version = $"Version {Assembly.GetExecutingAssembly().GetName().Version.ToString(3)} by lmcnjmiller";
-
-		[UIComponent("sponsorsText")] readonly CurvedTextMeshPro sponsorsText = null;
-		void OpenSponsorsLink() => Process.Start("https://github.com/sponsors/kinsi55");
-		void OpenSponsorsModal() {
-			sponsorsText.text = "Loading...";
-			Task.Run(() => {
-				var desc = "Failed to load";
-				try {
-					desc = (new WebClient()).DownloadString("http://kinsi.me/sponsors/bsout.php");
-				} catch { }
-
-				_ = IPA.Utilities.Async.UnityMainThreadTaskScheduler.Factory.StartNew(() => {
-					sponsorsText.text = desc;
-					// There is almost certainly a better way to update / correctly set the scrollbar size...
-					sponsorsText.gameObject.SetActive(false);
-					sponsorsText.gameObject.SetActive(true);
-				});
-			}).ConfigureAwait(false);
-		}
 
 		[UIAction("OpenWeightsClicked")]
 		void OpenWeightsClicked() => ShredSaberFlowCoordinator.ShowWeights();

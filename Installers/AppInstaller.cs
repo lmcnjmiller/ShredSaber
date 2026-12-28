@@ -1,7 +1,6 @@
 ﻿using System;
 using ShredSaber.AppLogic;
 using ShredSaber.GameLogic;
-using ShredSaber.Util;
 using SiraUtil.Zenject;
 using Zenject;
 
@@ -16,15 +15,6 @@ namespace ShredSaber.Installers {
 
 			Container.BindInterfacesAndSelfTo<MapPool>().AsSingle();
 			Container.Bind<SongQueue>().AsSingle();
-
-			if(IPA.Loader.PluginManager.GetPluginFromId("ChatPlexSDK_BS") != null) {
-				Container.BindInterfacesAndSelfTo<ChatPlexSource>().AsSingle();
-			} else if(IPA.Loader.PluginManager.GetPluginFromId("ChatCore") != null) {
-				Container.BindInterfacesAndSelfTo<ChatCoreSource>().AsSingle();
-			}
-
-			if(Container.HasBinding<IChatMessageSource>())
-				Container.BindInterfacesAndSelfTo<RequestManager>().AsSingle().NonLazy();
 		}
 	}
 }

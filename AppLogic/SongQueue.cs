@@ -1,25 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using ShredSaber.Util;
-using Zenject;
+﻿using ShredSaber.Util;
 
 namespace ShredSaber.AppLogic {
+	// Requeue-history bookkeeping: keeps the last N played level ids so the picker doesn't
+	// immediately repeat a song. (The upstream request-queue this grew out of was removed
+	// with the chat-request feature - the history half is still core selection behavior.)
 	class SongQueue {
-		[Inject] readonly MapPool mapPool = null;
-
-		static Queue<ShredSaberSong> _queue;
 		static RollingList<string> _requeueBlockList;
 
-		public Queue<ShredSaberSong> queue => _queue;
 		public RollingList<string> requeueBlockList => _requeueBlockList;
 
-
 		public SongQueue() {
-			_queue ??= new Queue<ShredSaberSong>();
-
 			if(_requeueBlockList == null) {
 				_requeueBlockList = new RollingList<string>(Config.Instance.queue_requeueLimit, true);
 			} else {
@@ -31,41 +21,11 @@ namespace ShredSaber.AppLogic {
 			requeueBlockList.SetSize(size);
 		}
 
-		public bool EnqueueSong(ShredSaberSong queuedSong) {
-			if(IsFull())
-				return false;
-
-			if(!mapPool.LevelHashRequestable(MapUtil.GetHashOfLevelid(queuedSong.levelId)))
-				return false;
-
-			lock(_queue)
-				_queue.Enqueue(queuedSong);
-
-			return true;
-		}
-
-		public ShredSaberSong DequeueSong(bool addToRequeueBlocklist = true) {
-			ShredSaberSong s = null;
-			lock(_queue)
-				s = _queue.Dequeue();
-
-			if(addToRequeueBlocklist && s != null)
-				AddToHistory(s.levelId);
-
-			return s;
-		}
-
 		public void Clear() {
-			_queue?.Clear();
 			_requeueBlockList?.Clear();
 		}
 
-		public int Count(Func<ShredSaberSong, bool> action) => _queue.Count(action);
-		public bool Contains(Func<ShredSaberSong, bool> action) => _queue.Any(action);
 		public bool IsInHistory(string levelId) => _requeueBlockList.Contains(MapUtil.GetLevelIdWithoutUniquenessAddition(levelId)) == true;
 		public void AddToHistory(string levelId) => _requeueBlockList.Add(MapUtil.GetLevelIdWithoutUniquenessAddition(levelId));
-		public bool IsEmpty() => _queue.Count == 0;
-
-		public bool IsFull() => _queue.Count >= Config.Instance.queue_sizeLimit;
 	}
 }

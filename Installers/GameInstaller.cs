@@ -23,7 +23,6 @@ namespace ShredSaber.Installers {
 			Container.BindInterfacesTo<BeatmapSwitchSubscriber>().AsSingle().WithArguments(0).NonLazy();
 
 			Container.BindInterfacesTo<UpdatePauseMenuLevelBarOnReopen>().AsSingle();
-			Container.BindInterfacesTo<IntroPlayer>().AsSingle().NonLazy();
 		}
 
 		public void IngameInstaller() {

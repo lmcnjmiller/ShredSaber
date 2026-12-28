@@ -13,10 +13,6 @@ namespace ShredSaber.GameLogic {
 		[Inject] protected readonly UBinder<Plugin, System.Random> rngSource;
 		[Inject] readonly MapPool mapPool = null;
 
-		public virtual bool EnqueueSong(ShredSaberSong queuedSong) {
-			return songQueue.EnqueueSong(queuedSong);
-		}
-
 		// One-shot log for "nothing to play next" - Tick retries every frame while the pick
 		// returns null, so the log must not repeat
 		bool _loggedNothingPlayable;
@@ -106,17 +102,11 @@ namespace ShredSaber.GameLogic {
 		}
 
 		public virtual ShredSaberSong GetNextSong(float maxSongDuration) {
-			ShredSaberSong x;
+			// If the requeueBlockList contains as many levels as we have filtered ones, clear it, because every playable level has already been played
+			if(mapPool.filteredLevels.Count == songQueue.requeueBlockList.Count)
+				songQueue.requeueBlockList.Clear();
 
-			if(songQueue.IsEmpty()) {
-				// If the requeueBlockList contains as many levels as we have filtered ones, clear it, because every playable level has already been played
-				if(mapPool.filteredLevels.Count == songQueue.requeueBlockList.Count)
-					songQueue.requeueBlockList.Clear();
-
-				x = PickRandomValidSong(maxSongDuration);
-			} else {
-				x = songQueue.DequeueSong(false);
-			}
+			var x = PickRandomValidSong(maxSongDuration);
 
 			// The pick can return null (pool exhausted, or nothing fits within maxSongDuration
 			// near the end of the session) - the session then simply ends after the current song
@@ -128,7 +118,6 @@ namespace ShredSaber.GameLogic {
 	}
 
 	internal interface ISongQueueManager {
-		public bool EnqueueSong(ShredSaberSong queuedSong);
 		ShredSaberSong GetNextSong(float maxSongDuration);
 		ShredSaberSong PickRandomValidSong(float maxSongDuration);
 	}

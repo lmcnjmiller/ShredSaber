@@ -19,7 +19,6 @@ Pick a duration and ShredSaber keeps feeding you songs from your downloaded libr
 - **Floating session info panel** under the score multiplier gauge (Misc settings) — current song with timer and stats, session timer, approximate end time, played/queued counts, and progress bars
 - **Next-song title splash** in front of the player whenever a new song switches in (Misc settings) — song name, author and difficulty
 - **Final Boss mode** (Misc settings) — when the session timer runs out and the last song finished, a BOSS BATTLE splash announces one of your failed songs as a final boss battle instead of ending the session. Beat it and the session ends, fail it and you are done for (with no failed songs available, the session ends as usual)
-- Chat requests (ChatPlex / ChatCore): viewers can request songs with `!sr [bsr id] ([Difficulty]) ([Time])` — requests must still match your configured filters, and missing songs can be downloaded on the fly
 - Compatible with JDFixer / NJSFixer preferences
 
 ## Install
@@ -35,7 +34,6 @@ Pick a duration and ShredSaber keeps feeding you songs from your downloaded libr
 - **SiraUtil**
 - **BeatSaberMarkupLanguage**
 - **SongDetailsCache**
-- **ChatPlex** or **ChatCore** (optional — only needed for chat requests)
 - **BeatSaberPlaylistsLib** (optional — only needed for playlist filtering)
 
 ## How to Play

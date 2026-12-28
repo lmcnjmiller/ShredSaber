@@ -57,7 +57,6 @@ namespace ShredSaber.GameLogic {
 
 		readonly QueueProcessor queueProcessor;
 		readonly PlayedSongList playedSongList;
-		readonly SongQueue songQueue;
 		readonly AudioTimeWrapper audioTimeWrapper;
 
 		readonly List<PanelEntry> _history = new List<PanelEntry>(64);
@@ -79,12 +78,10 @@ namespace ShredSaber.GameLogic {
 		public SessionInfoPanel(
 			QueueProcessor queueProcessor,
 			PlayedSongList playedSongList,
-			SongQueue songQueue,
 			AudioTimeWrapper audioTimeWrapper
 		) {
 			this.queueProcessor = queueProcessor;
 			this.playedSongList = playedSongList;
-			this.songQueue = songQueue;
 			this.audioTimeWrapper = audioTimeWrapper;
 
 			queueProcessor.switchedToNewSong += OnSwitched;
@@ -344,12 +341,6 @@ namespace ShredSaber.GameLogic {
 			sb.Append("Ends ~ ").Append(DateTime.Now.AddSeconds(remaining).ToString("h:mm tt", CultureInfo.InvariantCulture)).Append('\n');
 
 			sb.Append(played.Count).Append(" songs played");
-
-			var queued = songQueue.queue?.Count ?? 0;
-
-			if(queued > 0)
-				sb.Append(" - ").Append(queued).Append(" queued");
-
 			sb.Append('\n');
 
 			_view.InfoText = sb.ToString();
