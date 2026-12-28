@@ -31,15 +31,6 @@
 					<toggle-setting value='random_prefer_top_diff' text='Prefer highest difficulty' apply-on-change='true'
 						hover-hint='Always pick the highest difficulty of a song instead of a random one'
 					/>
-					<toggle-setting value='jumpcut_enabled' text='Jumpcut' apply-on-change='true'
-						hover-hint='Play only a random section of each song instead of the full track - shorter, more intense bursts'
-					/>
-					<slider-setting value='jumpcut_minSeconds' text='Jumpcut minimum (seconds)' integer-only='true' min='5' max='40' apply-on-change='true'
-						hover-hint='The shortest a song may be cut to'
-					/>
-					<slider-setting value='jumpcut_maxSeconds' text='Jumpcut maximum (seconds)' integer-only='true' min='10' max='60' apply-on-change='true'
-						hover-hint='The longest a song may be cut to'
-					/>
 				</macro.as-host>
 			</modifier-container>
 		</tab>
