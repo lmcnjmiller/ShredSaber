@@ -1,0 +1,44 @@
+<horizontal preferred-width='120' spacing='2' horizontal-fit='PreferredSize' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://monkeymanboy.github.io/BSML-Docs/ https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd">
+	<vertical pad='2' pad-right='9' pad-left='5' horizontal-fit='Unconstrained' child-expand-width='true'>
+		<string-setting value='weight-search' text='Search' apply-on-change='true'
+			hover-hint='Type part of a song name or author, then press Enter to filter the list'
+		/>
+		<!-- Row = name + recorded stats (left) + effective pick weight (right).
+		     SongWeightsUI.WeightSongRow builds/updates these per song. -->
+		<custom-list id='weightList' show-scrollbar='true' stick-scrolling='true' cell-size='8.5' select-cell='WeightSongSelected'>
+			<horizontal id='rowBg' bg='round-rect-panel' vertical-fit='PreferredSize' preferred-height='8.5' child-expand-width='false'>
+				<vertical pad='1' horizontal-fit='Unconstrained' child-expand-width='true'>
+					<horizontal>
+						<text text='~songName' align='MidlineLeft' font-size='2.6' overflow-mode='Ellipsis' word-wrapping='false'/>
+					</horizontal>
+					<horizontal spacing='2'>
+						<text text='~stats-line' align='MidlineLeft' font-size='2.2' font-color='#9A9A9A' overflow-mode='Ellipsis' word-wrapping='false'/>
+						<text id='rowWeight' text='~weight-line' align='MidlineRight' font-size='2.2' word-wrapping='false'/>
+					</horizontal>
+				</vertical>
+			</horizontal>
+		</custom-list>
+	</vertical>
+	<vertical bg='round-rect-panel' preferred-width='62' pad='4' spacing='2'>
+		<button on-click='BackToSetupClicked' text='Back'/>
+		<text id='weightDetailName' text='Select a song' align='Center' font-size='4' word-wrapping='true' overflow-mode='Ellipsis'/>
+		<text id='weightDetailAuthor' text='' align='Center' font-size='2.6' font-color='#9A9A9A' word-wrapping='false' overflow-mode='Ellipsis'/>
+		<text id='weightDetailStats' text='' align='Center' font-size='3' word-wrapping='true'/>
+		<text id='weightDetailTier' text='' align='Center' font-size='2.6' font-color='#FF8888' word-wrapping='true'/>
+		<text id='weightDetailWeight' text='' align='Center' font-size='3' word-wrapping='true'/>
+		<vertical horizontal-fit='Unconstrained' child-expand-height='false' child-expand-width='true'>
+			<text text='Override weight (1 = neutral)' font-size='2.6' align='Center' word-wrapping='true'/>
+			<slider-setting id='weightOverrideSlider' value='weight-override' text=' ' min='0' max='5' increment='0.05' apply-on-change='true' show-buttons='true' interactable='~has-weight-selection'
+				hover-hint='Manual pick weight for the selected song - replaces its completion-rate weight while performance ordering is on. 1 = neutral, 2 = twice as likely, 0.5 = half as likely, 0 = never picked'
+			/>
+			<button on-click='RemoveWeightOverrideClicked' text='Remove override' interactable='~has-weight-override'/>
+			<button on-click='ResetSongStatsClicked' text='Reset stats' interactable='~has-weight-selection'
+				hover-hint='Deletes the recorded clears/fails and the failed-tier mark for the selected song'
+			/>
+			<button on-click='ClearAllOverridesClicked' text='Clear all overrides'
+				hover-hint='Removes every manual weight override - the recorded completion stats are kept'
+			/>
+		</vertical>
+		<text text='Only matters with "Order songs by performance" on; failed songs stay excluded until cleared' font-size='2.4' font-color='#8A8A8A' align='Center' word-wrapping='true'/>
+	</vertical>
+</horizontal>

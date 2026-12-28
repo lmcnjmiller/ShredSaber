@@ -2,6 +2,7 @@
 using System.Linq;
 using ProtoBuf;
 using Shaffuru.Util;
+using UnityEngine;
 
 namespace Shaffuru.AppLogic {
 	[ProtoContract(SkipConstructor = true)]
@@ -84,6 +85,59 @@ namespace Shaffuru.AppLogic {
 
 			var total = stats.clears + stats.fails;
 			return total == 0 ? -1f : (float)stats.clears / total;
+		}
+
+		// Upper bound for manual weight overrides (the "Song Weights" menu panel slider)
+		internal const float MaxWeightOverride = 5f;
+
+		/// <summary>
+		/// Pick weight used by the performance-ordered selection: a manual override (set via the
+		/// "Song Weights" menu panel, persisted in Config.song_weight_overrides) if present, else
+		/// the completion rate - neutral 1.0 while the song has no recorded outcomes
+		/// </summary>
+		internal float GetPickWeight(string levelId) {
+			var id = MapUtil.GetLevelIdWithoutUniquenessAddition(levelId);
+
+			if(Config.Instance != null && Config.Instance.song_weight_overrides.TryGetValue(id, out var weight))
+				return weight;
+
+			var rate = GetCompletionRate(levelId);
+			return rate < 0f ? 1f : rate;
+		}
+
+		internal bool HasWeightOverride(string levelId) =>
+			Config.Instance != null && Config.Instance.song_weight_overrides.ContainsKey(MapUtil.GetLevelIdWithoutUniquenessAddition(levelId));
+
+		/// <summary>
+		/// Sets (or, with null, removes) the manual pick-weight override for a song and saves the config
+		/// </summary>
+		internal void SetWeightOverride(string levelId, float? weight) {
+			if(Config.Instance == null)
+				return;
+
+			var id = MapUtil.GetLevelIdWithoutUniquenessAddition(levelId);
+
+			if(weight == null)
+				Config.Instance.song_weight_overrides.Remove(id);
+			else
+				Config.Instance.song_weight_overrides[id] = Mathf.Clamp(weight.Value, 0f, MaxWeightOverride);
+
+			Config.Instance.Save();
+		}
+
+		/// <summary>
+		/// Deletes a song's recorded completion stats and its failed-tier mark ("Song Weights" panel)
+		/// </summary>
+		internal void ResetSongStats(string levelId) {
+			if(Config.Instance == null)
+				return;
+
+			var id = MapUtil.GetLevelIdWithoutUniquenessAddition(levelId);
+
+			Config.Instance.song_performance.Remove(id);
+			_failedLevelIds.Remove(id);
+			Config.Instance.failed_songs = _failedLevelIds.ToList();
+			Config.Instance.Save();
 		}
 
 		public void ResetPerformanceData() {

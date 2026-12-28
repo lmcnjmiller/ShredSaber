@@ -48,11 +48,10 @@ namespace Shaffuru.GameLogic {
 				candidates.Add(fl);
 
 				if(orderFailedLast) {
-					var rate = playedSongList.GetCompletionRate(fl.level.levelID);
-
-					// No recorded outcomes yet = neutral weight
+					// Weight = manual override (set via the "Song Weights" menu panel) if present,
+					// else the completion rate - neutral 1.0 with no recorded outcomes
 					weights ??= new List<float>(mapPool.filteredLevels.Count);
-					weights.Add(rate < 0f ? 1f : rate);
+					weights.Add(playedSongList.GetPickWeight(fl.level.levelID));
 				}
 			}
 

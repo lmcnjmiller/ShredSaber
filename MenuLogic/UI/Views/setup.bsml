@@ -86,7 +86,7 @@
 						hover-hint='How many different songs must be played before a specific song can be played again? (This value is lowered as necessary depending on the amount of valid songs)'
 					/>
 					<toggle-setting value='performance_ordering_enabled' text='Order songs by performance' apply-on-change='true'
-						hover-hint='Songs are weighted by their completion rate across sessions - songs you clear get replayed earlier; songs you failed are only replayed after every other song was played until you clear them again'
+						hover-hint='Songs are weighted by their completion rate across sessions - songs you clear get replayed earlier; songs you failed are only replayed after every other song was played until you clear them again. Per-song weights can be inspected and overridden with the "View / edit song weights" button below'
 					/>
 					<toggle-setting value='record_performance' text='Record performance data' apply-on-change='true'
 						hover-hint='Testing: when turned off, failed and cleared songs are not recorded - the failed-songs tier and completion rates are not updated and nothing is saved. Existing data is not affected and session features (fail-skipping, Final Boss) keep working'
@@ -97,7 +97,12 @@
 				</macro.as-host>
 				<horizontal pad-top='5' preferred-height='10'>
 					<button on-click='ClearQueue' text='Clear queue, history + performance data'
-						hover-hint='Also resets the persisted completion rates and failed songs'
+						hover-hint='Also resets the persisted completion rates and failed songs (manual weight overrides are kept)'
+					/>
+				</horizontal>
+				<horizontal pad-top='2' preferred-height='10'>
+					<button on-click='OpenWeightsClicked' text='View / edit song weights'
+						hover-hint='Browse all your songs with their recorded clears/fails and pick weight, and set manual weight overrides for the performance-ordered selection'
 					/>
 				</horizontal>
 			</modifier-container>

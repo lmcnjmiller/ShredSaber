@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -163,5 +163,8 @@ namespace Shaffuru.MenuLogic.UI {
 				});
 			}).ConfigureAwait(false);
 		}
+
+		[UIAction("OpenWeightsClicked")]
+		void OpenWeightsClicked() => ShaffuruFlowCoordinator.ShowWeights();
 	}
 }

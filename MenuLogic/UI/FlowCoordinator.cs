@@ -12,6 +12,7 @@ namespace Shaffuru.MenuLogic.UI {
 	class ShaffuruFlowCoordinator : FlowCoordinator, IInitializable {
 		[Inject] readonly SetupUI ui = null;
 		[Inject] readonly ResultUI resultui = null;
+		[Inject] readonly SongWeightsUI weightsui = null;
 		[Inject] readonly GameplaySetupViewController gameplaySetupViewController = null;
 		[Inject] readonly PlayedSongList playedSongList = null;
 		[Inject] readonly Anlasser anlasser = null;
@@ -27,6 +28,8 @@ namespace Shaffuru.MenuLogic.UI {
 
 				resultui.closed += Resultui_closed;
 				resultui.playSong += Resultui_playSong;
+
+				weightsui.closed += Weightsui_closed;
 			}
 		}
 
@@ -62,6 +65,19 @@ namespace Shaffuru.MenuLogic.UI {
 			ReopenHack();
 		}
 
+		private void Weightsui_closed() {
+			SetTitle("Nicks Mod Setup");
+			ProvideInitialViewControllers(ui, gameplaySetupViewController);
+			ReopenHack();
+		}
+
+		// Song weights panel (Queue tab button) - full-screen view like the result screen
+		public void ShowWeightsView() {
+			SetTitle("Nicks Mod - Song Weights");
+			ProvideInitialViewControllers(weightsui);
+			ReopenHack();
+		}
+
 		protected override void BackButtonWasPressed(ViewController topViewController) {
 			_parentFlow.DismissFlowCoordinator(this);
 		}
@@ -88,6 +104,9 @@ namespace Shaffuru.MenuLogic.UI {
 		}
 
 		static ShaffuruFlowCoordinator instance;
+
+		// Called by the setup UI's "View / edit song weights" button
+		internal static void ShowWeights() => instance?.ShowWeightsView();
 
 		public void Initialize() {
 			if(instance == null)

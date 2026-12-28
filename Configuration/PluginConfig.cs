@@ -57,6 +57,11 @@ namespace Shaffuru {
 		public List<string> failed_songs = new List<string>();
 		// Per-song completion stats (keyed by normalized level id), persisted across sessions
 		public Dictionary<string, SongPerformanceStats> song_performance = new Dictionary<string, SongPerformanceStats>();
+		// Manual per-song pick-weight overrides (keyed by normalized level id), edited via the
+		// "Song Weights" menu panel. While performance ordering is on, a song with an override
+		// is weighted by this value instead of its completion rate; absent = derived weight
+		// (completion rate, neutral 1.0 with no recorded outcomes)
+		public Dictionary<string, float> song_weight_overrides = new Dictionary<string, float>();
 		// Testing toggle: turning it off stops recording song outcomes - fails and clears no
 		// longer touch the failed-songs tier or the completion stats above (existing data is
 		// left alone, session logic like fail-skipping is unaffected). Defaults to on so the
@@ -106,6 +111,21 @@ namespace Shaffuru {
 
 
 		void Sanitize() {
+			if(song_weight_overrides != null) {
+				// Drop entries with values the selection can not use (negative / NaN)
+				List<string> invalidOverrides = null;
+
+				foreach(var kv in song_weight_overrides) {
+					if(float.IsNaN(kv.Value) || kv.Value < 0f)
+						(invalidOverrides ??= new List<string>()).Add(kv.Key);
+				}
+
+				if(invalidOverrides != null) {
+					foreach(var id in invalidOverrides)
+						song_weight_overrides.Remove(id);
+				}
+			}
+
 			if(songFilteringConfig.minSeconds < 15)
 				songFilteringConfig.minSeconds = 15;
 
@@ -154,6 +174,7 @@ namespace Shaffuru {
 				}
 
 				songFilteringConfig ??= new SongFilteringConfig();
+				song_weight_overrides ??= new Dictionary<string, float>();
 
 				Sanitize();
 			} else {
