@@ -19,7 +19,7 @@ namespace ShredSaber.MenuLogic.UI {
 
 		protected override void DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
 			if(firstActivation) {
-				SetTitle("ShredSaber Setup");
+				SetTitle("ShredSaber - Setup");
 				showBackButton = true;
 
 				anlasser.finishedOrFailedCallback += ShowResultView;
@@ -60,18 +60,18 @@ namespace ShredSaber.MenuLogic.UI {
 		}
 
 		private void Resultui_closed() {
-			SetTitle("ShredSaber Setup");
+			SetTitle("ShredSaber - Setup");
 			ProvideInitialViewControllers(ui, gameplaySetupViewController);
 			ReopenHack();
 		}
 
 		private void Weightsui_closed() {
-			SetTitle("ShredSaber Setup");
+			SetTitle("ShredSaber - Setup");
 			ProvideInitialViewControllers(ui, gameplaySetupViewController);
 			ReopenHack();
 		}
 
-		// Song weights panel (Queue tab button) - full-screen view like the result screen
+		// Song weights panel (Progress tab button) - full-screen view like the result screen
 		public void ShowWeightsView() {
 			SetTitle("ShredSaber - Song Weights");
 			ProvideInitialViewControllers(weightsui);
@@ -97,7 +97,7 @@ namespace ShredSaber.MenuLogic.UI {
 		}
 
 		public void ShowResultView(LevelCompletionResults levelCompletionResults) {
-			SetTitle("ShredSaber Result");
+			SetTitle("ShredSaber - Results");
 			resultui.Setup(levelCompletionResults, playedSongList);
 			ProvideInitialViewControllers(resultui);
 			ReopenHack();
@@ -118,11 +118,9 @@ namespace ShredSaber.MenuLogic.UI {
 		}
 
 		static FlowCoordinator _parentFlow;
-		public void ShowSetupView(Action playButtonHandler = null) {
+		public void ShowSetupView() {
 			if(instance == null)
 				return;
-
-			ui.SetPlayHandler(playButtonHandler);
 
 			_parentFlow = BeatSaberUI.MainFlowCoordinator.YoungestChildFlowCoordinatorOrSelf();
 

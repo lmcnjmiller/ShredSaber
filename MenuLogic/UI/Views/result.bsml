@@ -18,10 +18,10 @@
 		</custom-list>
 	</vertical>
 	<vertical bg='round-rect-panel' preferred-width='40' pad='4' spacing='3'>
-		<text id='sessionResult' text='Passed PogU' align='Center' font-size='5' color='#0F0'/>
-		<text id='sessionLength' text='Session Length: 69 Minutes' align='MidlineLeft' font-size='3'/>
-		<text id='songCount' text='Songs Played: 69' align='MidlineLeft' font-size='3'/>
-		<text id='sessionAcc' text='Accuracy: 69.69%' align='MidlineLeft' font-size='3'/>
+		<text id='sessionResult' text='Workout complete!' align='Center' font-size='5' color='#0F0'/>
+		<text id='sessionLength' text='Workout length: 00:00' align='MidlineLeft' font-size='3'/>
+		<text id='songCount' text='Songs played: 0' align='MidlineLeft' font-size='3'/>
+		<text id='sessionAcc' text='Score: 0' align='MidlineLeft' font-size='3'/>
 		<vertical horizontal-fit='Unconstrained' child-expand-height='false'>
 			<button on-click='PlaySelected' text='Play Selected' horizontal-fit='Unconstrained'/>
 			<primary-button on-click='closexd' text='Close' horizontal-fit='Unconstrained'/>

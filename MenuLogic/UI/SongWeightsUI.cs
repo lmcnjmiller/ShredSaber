@@ -16,7 +16,7 @@ using Zenject;
 
 namespace ShredSaber.MenuLogic.UI {
 	// Full-screen "Song Weights" view (same layout pattern as ResultUI: expanding list
-	// column + fixed-width details column) - opened from the Queue tab of the setup UI
+	// column + fixed-width details column) - opened from the Progress tab of the setup UI
 	[HotReload(RelativePathToLayout = @"Views/song-weights.bsml")]
 	[ViewDefinition("ShredSaber.MenuLogic.UI.Views.song-weights.bsml")]
 	class SongWeightsUI : BSMLAutomaticViewController {

@@ -1,107 +1,110 @@
 ﻿<vertical child-control-height='false' child-expand-height='false' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:noNamespaceSchemaLocation='https://monkeymanboy.github.io/BSML-Docs/BSMLSchema.xsd'>
 	<tab-selector tab-tag='tabs' id='tabSelector'/>
 	<vertical vertical-fit="PreferredSize" preferred-height="62" pad-bottom="2" pad-top="8">
-		<tab tags='tabs' tab-name='Song Filtering'>
+		<tab tags='tabs' tab-name='Songs'>
 			<modifier-container child-expand-width='true' horizontal-fit='PreferredSize'>
 				<macro.as-host host='songFilterConfig'>
-					<slider-setting value='minSeconds' text='Required Length (Seconds)' integer-only='true' min='15' max='60' apply-on-change='true'
-						hover-hint='Songs must be at least this long to be allowed'
+					<slider-setting value='minSeconds' text='Minimum song length (seconds)' integer-only='true' min='15' max='60' apply-on-change='true'
+						hover-hint='Songs must be at least this long to be picked'
+					/>
+				</macro.as-host>
+				<dropdown-list-setting id='dropdown_playlist' value='filter_playlist' choices='playlists' text='Playlist' apply-on-change='true'
+					hover-hint='Only pick songs from this playlist (requires BeatSaberPlaylistsLib)'
+				/>
+				<macro.as-host host='config'>
+					<toggle-setting value='filter_playlist_onlyHighlighted' text='Only highlighted playlist difficulties' apply-on-change='true'
+						hover-hint='When a playlist highlights specific difficulties, only those are played - if none are highlighted, all are allowed'
 					/>
 				</macro.as-host>
 				<horizontal>
-					<toggle-setting value='filter_enableAdvancedFilters' text='Enable more Filter settings' apply-on-change='true'
-						hover-hint='When enabled only songs which are uploaded on BeatSaver will be playable'
+					<toggle-setting value='filter_enableAdvancedFilters' text='Advanced filters' apply-on-change='true'
+						hover-hint='Restrict songs by note speed, notes per second, BPM, ranked status and upload date'
 					/>
 					<button id='button_advancedFiltersConfig' interactable='~filter_enableAdvancedFilters' text='Configure' event-click='OpenAdvancedFiltersModal'/>
 				</horizontal>
 				<macro.as-host host='songFilterConfig'>
-					<toggle-setting value='allowME' text='Allow Mapping Extensions' apply-on-change='true'
-						hover-hint='Should Mapping Extensions maps be playable? This should be obvious but... This only has a function if you have it installed'
+					<toggle-setting value='allowME' text='Allow Mapping Extensions maps' apply-on-change='true'
+						hover-hint='Only relevant if you have Mapping Extensions installed'
 					/>
 				</macro.as-host>
-				<horizontal pad-top='5'/>
-				<dropdown-list-setting id='dropdown_playlist' value='filter_playlist' choices='playlists' text='Playlist' apply-on-change='true'/>
 				<macro.as-host host='config'>
-					<toggle-setting value='filter_playlist_onlyHighlighted' text='Highlighted Playlist difficulties' apply-on-change='true'
-						hover-hint='When active, if a playlist is used to pre-filter the mapset only difficulties that are highlighted in that playlist are allowed, if there is any. If not all are allowed'
+					<toggle-setting value='random_prefer_top_diff' text='Prefer highest difficulty' apply-on-change='true'
+						hover-hint='Always pick the highest difficulty of a song instead of a random one'
+					/>
+					<toggle-setting value='jumpcut_enabled' text='Jumpcut' apply-on-change='true'
+						hover-hint='Play only a random section of each song instead of the full track - shorter, more intense bursts'
+					/>
+					<slider-setting value='jumpcut_minSeconds' text='Jumpcut minimum (seconds)' integer-only='true' min='5' max='40' apply-on-change='true'
+						hover-hint='The shortest a song may be cut to'
+					/>
+					<slider-setting value='jumpcut_maxSeconds' text='Jumpcut maximum (seconds)' integer-only='true' min='10' max='60' apply-on-change='true'
+						hover-hint='The longest a song may be cut to'
 					/>
 				</macro.as-host>
 			</modifier-container>
 		</tab>
-		<tab tags='tabs' tab-name='Map Transition'>
-			<modifier-container child-expand-width='true' horizontal-fit='PreferredSize'>
+		<tab tags='tabs' tab-name='Workout'>
+			<modifier-container child-expand-width='true' horizontal-fit='PreferredSize' child-control-height='true' preferred-width='90'>
 				<macro.as-host host='config'>
-					<slider-setting value='transition_reactionTime' text='Transition duration (Seconds)' word-wrapping='false' min='0.3' max='10' increment='0.01' apply-on-change='true'
-						hover-hint='How long should the transition from one song to another be? Longer values give more breathing room - the first notes of the next song arrive later'
+					<slider-setting value='transition_reactionTime' text='Song transition (seconds)' word-wrapping='false' min='0.3' max='10' increment='0.01' apply-on-change='true'
+						hover-hint='How long the switch between two songs takes - longer gives more breathing room, the first notes of the next song arrive later'
 					/>
-					<slider-setting value='transition_gracePeriod' text='Transition grace period (Seconds)' word-wrapping='false' min='0.0' max='1.2' increment='0.01' apply-on-change='true'
-						hover-hint='Amount of seconds that you cant lose health in when the map switches'
+					<slider-setting value='transition_gracePeriod' text='Grace period (seconds)' word-wrapping='false' min='0.0' max='1.2' increment='0.01' apply-on-change='true'
+						hover-hint='Seconds right after a song switch during which you cant lose health'
 					/>
 					<toggle-setting value='skip_failed_song' text='Skip songs you fail' apply-on-change='true'
-						hover-hint='When you fail (energy reaches 0), skip to the next song instead of ending the session. If no song is available the session ends as usual'
+						hover-hint='When your energy hits zero, skip to the next song instead of ending the workout. If no song is left to play, the session ends as usual'
 					/>
-					<toggle-setting value='jumpcut_enabled' text='Enable Jumpcut (Aka "Chaosmod")' apply-on-change='true'
-						hover-hint='Starts / Ends songs at random positions of the song instead of playing the entire song'
+					<slider-setting value='max_session_overtime' text='Overtime (seconds)' integer-only='true' min='0' max='600' increment='30' apply-on-change='true'
+						hover-hint='How far the last song may run past your workout length. Songs that would push the session further are not started near the end - 0 means the last song must fit entirely into the remaining time'
 					/>
-					<slider-setting value='jumpcut_minSeconds' text='Jumpcut Min. play duration' integer-only='true' min='5' max='40' apply-on-change='true'
-						hover-hint='How long should a specific song play at least?'
+					<toggle-setting value='final_boss_mode' text='Final Boss mode' apply-on-change='true'
+						hover-hint='When your workout length runs out and the last song finished, play one of your failed songs as a final boss battle instead of ending the session - announced with a BOSS BATTLE splash. Clear it to finish strong; failing it ends the session. With no failed songs available the session ends as usual'
 					/>
-					<slider-setting value='jumpcut_maxSeconds' text='Jumpcut Max. play duration' integer-only='true' min='10' max='60' apply-on-change='true'
-						hover-hint='How long should a specific song play at most?'
+					<slider-setting value='ramclearer_frequency' text='RAM clearing frequency' apply-on-change='true' min='25' max='50' integer-only='true'
+						hover-hint='After how many played songs the RAM should be cleared'
 					/>
 				</macro.as-host>
+				<text color="#EEC" font-size="4" align="Center" word-wrapping="true"
+					text="⚠ Don't go much above 35 unless you run almost nothing in the background or have 32GB of RAM"
+				/>
 			</modifier-container>
 		</tab>
-		<tab tags='tabs' tab-name='Queue'>
+		<tab tags='tabs' tab-name='Progress'>
 			<modifier-container child-expand-width='true' horizontal-fit='PreferredSize'>
 				<macro.as-host host='config'>
-					<slider-setting value='queue_requeueLimit' text='History size' integer-only='true' min='0' max='69' apply-on-change='true'
-						hover-hint='How many different songs must be played before a specific song can be played again? (This value is lowered as necessary depending on the amount of valid songs)'
-					/>
 					<toggle-setting value='performance_ordering_enabled' text='Order songs by performance' apply-on-change='true'
 						hover-hint='Songs are weighted by their completion rate across sessions - songs you clear get replayed earlier; songs you failed are only replayed after every other song was played until you clear them again. Per-song weights can be inspected and overridden with the "View / edit song weights" button below'
 					/>
 					<toggle-setting value='record_performance' text='Record performance data' apply-on-change='true'
-						hover-hint='Testing: when turned off, failed and cleared songs are not recorded - the failed-songs tier and completion rates are not updated and nothing is saved. Existing data is not affected and session features (fail-skipping, Final Boss) keep working'
+						hover-hint='When off, clears and fails are not recorded - completion rates and the failed-songs tier stop updating and nothing is saved. Existing data is kept, and session features (fail-skip, Final Boss) keep working'
 					/>
-					<slider-setting value='max_session_overtime' text='Max session overtime (Seconds)' integer-only='true' min='0' max='600' increment='30' apply-on-change='true'
-						hover-hint='How far the last song may run past your session timer. Songs that would make the session run longer than this are not started near the end - the session then ends after the current song instead. 0 = the last song has to fit entirely into the remaining time'
+					<slider-setting value='queue_requeueLimit' text='Song history' integer-only='true' min='0' max='69' apply-on-change='true'
+						hover-hint='How many different songs must be played before a specific song can be played again (lowered automatically if you have fewer valid songs)'
 					/>
 				</macro.as-host>
 				<horizontal pad-top='5' preferred-height='10'>
-					<button on-click='ClearQueue' text='Clear queue, history + performance data'
-						hover-hint='Also resets the persisted completion rates and failed songs (manual weight overrides are kept)'
+					<button on-click='OpenWeightsClicked' text='View / edit song weights'
+						hover-hint='Browse all your songs with their recorded clears/fails, pick weight, and set manual weight overrides for the performance-ordered selection'
 					/>
 				</horizontal>
 				<horizontal pad-top='2' preferred-height='10'>
-					<button on-click='OpenWeightsClicked' text='View / edit song weights'
-						hover-hint='Browse all your songs with their recorded clears/fails and pick weight, and set manual weight overrides for the performance-ordered selection'
+					<button on-click='ClearData' text='Clear history + performance data'
+						hover-hint='Also resets the persisted completion rates and failed songs (manual weight overrides are kept)'
 					/>
 				</horizontal>
 			</modifier-container>
 		</tab>
-		<tab tags='tabs' tab-name='Misc'>
-			<modifier-container child-expand-width='true' horizontal-fit='PreferredSize' child-control-height="true" preferred-width="90">
+		<tab tags='tabs' tab-name='Display'>
+			<modifier-container child-expand-width='true' horizontal-fit='PreferredSize'>
 				<macro.as-host host='config'>
-					<toggle-setting value='random_prefer_top_diff' text='Always pick highest valid Difficulty' apply-on-change='true'
-						hover-hint='Always pick the highest diff when selecting a random song'
+					<toggle-setting value='show_session_info' text='Session info panel' apply-on-change='true'
+						hover-hint='Floating panel under the score multiplier gauge during a session: current song with its timer, workout timer, approximate end time and songs played'
 					/>
-					<slider-setting value='ramclearer_frequency' text='RAM clearing frequency' apply-on-change='true' min='25' max='50' integer-only='true'
-						hover-hint='After how many played maps should the RAM be cleared?'
-					/>
-					<toggle-setting value='show_session_info' text='Show session info panel' apply-on-change='true'
-						hover-hint='Floating panel under the score multiplier gauge during a session: current song with its timer and stats, session timer, approximate end time and played/queued counts'
-					/>
-					<toggle-setting value='show_song_splash' text='Show next-song title splash' apply-on-change='true'
-						hover-hint='Briefly shows the title of the incoming song in front of you whenever a new song switches in (also after skipping a failed song)'
-					/>
-					<toggle-setting value='final_boss_mode' text='Final Boss mode' apply-on-change='true'
-						hover-hint='When your picked duration runs out and the last song finished, play one of your failed songs as a final boss battle instead of ending the session - announced with a BOSS BATTLE splash. If no failed song is available the session ends as usual, and failing the boss song ends the session too'
+					<toggle-setting value='show_song_splash' text='Next-song splash' apply-on-change='true'
+						hover-hint='Shows the title of the incoming song in front of you whenever a new song switches in (also after skipping a failed song)'
 					/>
 				</macro.as-host>
-				<text color="#EEC" font-size="4" align="Center" word-wrapping="true"
-					text="⚠ You should probably not increase RAM clearing frequency above like 35 unless you either run almost nothing in the background, or have 32GB of RAM"
-				/>
 			</modifier-container>
 		</tab>
 	</vertical>
@@ -110,7 +113,7 @@
 			<text text="~version" align="Center" font-size="3" font-color="#CC6E3B"/>
 		</vertical>
 		<vertical preferred-width='33.3'>
-			<primary-button on-click='PlayClicked' text='Play' vertical-fit='Unconstrained' horizontal-fit='Unconstrained'/>
+			<primary-button on-click='StartWorkout' text='Start workout' vertical-fit='Unconstrained' horizontal-fit='Unconstrained'/>
 		</vertical>
 		<vertical preferred-width='33.3'/>
 	</horizontal>
@@ -118,7 +121,7 @@
 	<modal move-to-center='true' hide-event='CloseAdvancedFiltersModal' show-event='OpenAdvancedFiltersModal' size-delta-x='85' size-delta-y='71'>
 		<vertical horizontal-fit='Unconstrained' pad='2' pad-top='9'>
 			<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
-				<text text="ShredSaber - Advanced Filters" align='Center'/>
+				<text text="Advanced Song Filters" align='Center'/>
 			</horizontal>
 			<horizontal>
 				<modifier-container child-expand-width='true'>
@@ -142,11 +145,13 @@
 	<modal move-to-center='true' hide-event='CloseStartModal' show-event='OpenStartModal' size-delta-x='80' size-delta-y='52'>
 		<vertical horizontal-fit='Unconstrained' pad='4' pad-top='9' pad-bottom='15'>
 			<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
-				<text text="ShredSaber - Start" align='Center'/>
+				<text text="Start Workout" align='Center'/>
 			</horizontal>
 			<vertical horizontal-fit='Unconstrained' pad='2' spacing='2' child-expand-height='false' min-height='30'>
-				<text id='label_songCount' text='J' align='Center'/>
-				<slider-setting value='playDuration' text='Play time' integer-only='true' min='3' max='120' increment='1' formatter='PlayTimeFormatter' apply-on-change='true' show-buttons='true'/>
+				<text id='label_songCount' text='0 songs ready' align='Center'/>
+				<slider-setting value='playDuration' text='Workout length' integer-only='true' min='3' max='120' increment='1' formatter='PlayTimeFormatter' apply-on-change='true' show-buttons='true'
+					hover-hint='How long you want to shred for'
+				/>
 			</vertical>
 			<horizontal anchor-min-y='-0.98' anchor-pos-y='10' ignore-layout='true'>
 				<primary-button id='button_startLevel' on-click='StartGame' text='Start' min-width='20' interactable='false'/>

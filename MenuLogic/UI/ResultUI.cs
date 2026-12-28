@@ -96,14 +96,14 @@ namespace ShredSaber.MenuLogic.UI {
 				levelCompletionResult.energy > 0;
 
 			sessionResult.color = passed ? Color.green : Color.red;
-			sessionResult.text = passed ? "Passed PogU" : "Failed FeelsBadMan";
+			sessionResult.text = passed ? "Workout complete!" : "Workout ended early";
 
 			var ts = TimeSpan.FromSeconds(levelCompletionResult.endSongTime);
 
-			sessionLength.text = $"Session Length: {(int)ts.TotalMinutes:00}:{ts.Seconds:00}";
+			sessionLength.text = $"Workout length: {(int)ts.TotalMinutes:00}:{ts.Seconds:00}";
 
 			var totalnotes = levelCompletionResult.goodCutsCount + levelCompletionResult.badCutsCount + levelCompletionResult.missedCount;
-			songCount.text = $"Songs Played: {playedSongList.list.Count} ({totalnotes} Notes)";
+			songCount.text = $"Songs played: {playedSongList.list.Count} ({totalnotes} Notes)";
 
 			var score = levelCompletionResult.totalCutScore == 0 ? 0f : levelCompletionResult.multipliedScore / levelCompletionResult.maxCutScore;
 

@@ -86,8 +86,8 @@ namespace ShredSaber.MenuLogic.UI {
 			}
 		}
 
-		[UIAction("ClearQueue")]
-		void ClearQueue() {
+		[UIAction("ClearData")]
+		void ClearData() {
 			songQueue.Clear();
 			playedSongList.ResetPerformanceData();
 		}
@@ -96,28 +96,20 @@ namespace ShredSaber.MenuLogic.UI {
 		[UIComponent("button_startLevel")] readonly NoTransitionsButton startLevelButton = null;
 
 
-		Action playButtonHandler;
-		internal void SetPlayHandler(Action playButtonHandler) => this.playButtonHandler = playButtonHandler;
-
-		[UIAction("PlayClicked")]
-		async void PlayClicked() {
-			if(playButtonHandler != null) {
-				playButtonHandler();
-				return;
-			}
-
+		[UIAction("StartWorkout")]
+		async void StartWorkout() {
 			startLevelButton.interactable = false;
-			filteredSongsLabel.text = $"Filtering levels...";
+			filteredSongsLabel.text = $"Filtering songs...";
 			parserParams.EmitEvent("OpenStartModal");
 			var playable = 0;
 			try {
 				mapPool.SetFilterConfig(Config.Instance.songFilteringConfig);
 				await Task.Run(() => mapPool.ProcessBeatmapPool());
 				playable = (mapPool?.filteredLevels?.Count ?? 0);
-				filteredSongsLabel.text = $"{playable} Playable Levels";
+				filteredSongsLabel.text = $"{playable} songs ready";
 			} catch(Exception ex) {
-				filteredSongsLabel.text = $"Failed to build map pool";
-				Plugin.Log.Error("Failed to build map pool:");
+				filteredSongsLabel.text = $"Failed to build the song pool";
+				Plugin.Log.Error("Failed to build song pool:");
 				Plugin.Log.Error(ex);
 				return;
 			}
