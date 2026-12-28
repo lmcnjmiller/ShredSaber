@@ -95,13 +95,13 @@
 	</vertical>
 	<horizontal preferred-height='12' bg='round-rect-panel' pad='1'>
 		<vertical preferred-width='20'>
-			<text text="~version" align="Center" font-size="3" font-color="#CC6E3B"/>
+			<text text="~version" align="Center" font-size="2.5" font-color="#CC6E3B" word-wrapping="true"/>
 		</vertical>
-		<vertical preferred-width='30'>
+		<vertical preferred-width='28'>
 			<primary-button on-click='StartWorkout' text='Start workout' vertical-fit='Unconstrained' horizontal-fit='Unconstrained'/>
 		</vertical>
-		<vertical preferred-width='50'>
-			<slider-setting value='playDuration' text=' ' integer-only='true' min='3' max='120' increment='1' formatter='PlayTimeFormatter' apply-on-change='true' show-buttons='true' preferred-width='50'
+		<vertical preferred-width='52'>
+			<slider-setting value='playDuration' text=' ' integer-only='true' min='3' max='120' increment='1' formatter='PlayTimeFormatter' apply-on-change='true' show-buttons='true' preferred-width='52'
 				hover-hint='Workout length - how long you want to shred for (remembered between sessions)'
 			/>
 		</vertical>
