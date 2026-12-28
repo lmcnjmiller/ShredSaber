@@ -231,24 +231,9 @@ namespace ShredSaber.GameLogic {
 		}
 
 		static Transform FindPlayerCamera() {
-			var main = Camera.main;
-
-			if(main != null)
-				return main.transform;
-
-			// Fallbacks - the gameplay camera should be tagged MainCamera, but don't rely on it
-			var eye = GameObject.Find("Camera (eye)");
-
-			if(eye != null) {
-				foreach(var c in eye.GetComponentsInChildren<Camera>(true))
-					return c.transform;
-			}
-
-			foreach(var c in GameObject.FindObjectsOfType<Camera>())
-				if(c.isActiveAndEnabled)
-					return c.transform;
-
-			return null;
+			// Prefer the game's own MainCamera component over the Unity tag - see
+			// PlayerCameraUtil for why the tag alone can't be trusted
+			return PlayerCameraUtil.FindHeadCamera(out _);
 		}
 
 		static TMP_FontAsset ResolveFont() {

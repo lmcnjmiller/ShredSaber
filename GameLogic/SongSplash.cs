@@ -3,6 +3,7 @@ using System.Linq;
 using BeatSaberMarkupLanguage.FloatingScreen;
 using HMUI;
 using ShredSaber.AppLogic;
+using ShredSaber.Util;
 using TMPro;
 using UnityEngine;
 using Zenject;
@@ -30,9 +31,9 @@ namespace ShredSaber.GameLogic {
 		const float SubtitleFontSize = 3.6f;
 		// Distance in front of the player where the splash floats
 		const float ForwardDistance = 2.2f;
-		// Height relative to the player's camera (0 = eye level - the splash sits centered
-		// in the player's view)
-		const float HeightOffset = 0f;
+		// Height relative to the player's camera (0 = eye level). Raised a bit above eye
+		// level so the splash sits in the upper view instead of dead center (user request)
+		const float HeightOffset = 0.35f;
 		// How long the splash stays up after a song switched in
 		const float ShowDuration = 4f;
 		// The boss announcement gets a bigger title and stays up until the boss song is under
@@ -144,6 +145,12 @@ namespace ShredSaber.GameLogic {
 						if(_screen == null && !TryBuildAndPlace()) {
 							// Camera not found yet - keep the splash pending, retry next tick
 						} else {
+							// The screen is built once - at the first splash of the session -
+							// and would hang frozen at that spot while the player moves around
+							// during the workout. Re-place it relative to the current head
+							// pose every time a splash is shown (idempotent right after building)
+							RepositionAtHead();
+
 							_pendingSplash = null;
 							_bossSplashShowing = pendingBoss;
 							_view.Title = Truncate(pending.title, MaxTitleLength);
@@ -211,18 +218,16 @@ namespace ShredSaber.GameLogic {
 		}
 
 		bool TryBuildAndPlace() {
-			var camT = FindPlayerCamera();
+			var camT = PlayerCameraUtil.FindHeadCamera(out var camSource);
 
 			if(camT == null)
 				return false;
 
-			// Centered in front of the player, at eye level
-			var pos = camT.position + camT.forward * ForwardDistance;
-			pos.y = camT.position.y + HeightOffset;
+			HeadPlacement(camT, out var pos, out var rot);
 
-			// A world-space screen reads correctly from its local -Z side, so point +Z away
-			// from the player's head (the splash tilts slightly down towards them)
-			var rot = Quaternion.LookRotation(pos - camT.position);
+			// One-time placement diagnostic - if the splash ever shows off-center again,
+			// this log says exactly which camera transform it was placed relative to
+			Plugin.Log.Info(string.Format("Song splash: placing the screen at {0} relative to camera '{1}' at {2} (via {3})", pos, camT.name, camT.position, camSource));
 
 			// Enhancements-style display: a BSML FloatingScreen hosting a BSML view
 			_screen = FloatingScreen.CreateFloatingScreen(new Vector2(ScreenWidth, ScreenHeight), false, pos, rot);
@@ -250,25 +255,30 @@ namespace ShredSaber.GameLogic {
 			return true;
 		}
 
-		static Transform FindPlayerCamera() {
-			var main = Camera.main;
+		// Centered in front of the player, at eye level; the screen's +Z points away from
+		// the head (a world-space screen reads correctly from its local -Z side), so the
+		// splash tilts slightly down towards the player
+		static void HeadPlacement(Transform camT, out Vector3 pos, out Quaternion rot) {
+			pos = camT.position + camT.forward * ForwardDistance;
+			pos.y = camT.position.y + HeightOffset;
+			rot = Quaternion.LookRotation(pos - camT.position);
+		}
 
-			if(main != null)
-				return main.transform;
+		// Re-place the already-built screen relative to the player's CURRENT head pose.
+		// The screen is created at the first splash of the session and then hangs frozen
+		// in world space - the player moves around during a workout, so every show
+		// re-anchors it in front of where they are now instead of where they were back then
+		void RepositionAtHead() {
+			if(_screen == null)
+				return;
 
-			// Fallbacks - the gameplay camera should be tagged MainCamera, but don't rely on it
-			var eye = GameObject.Find("Camera (eye)");
+			var camT = PlayerCameraUtil.FindHeadCamera(out _);
 
-			if(eye != null) {
-				foreach(var c in eye.GetComponentsInChildren<Camera>(true))
-					return c.transform;
-			}
+			if(camT == null)
+				return;
 
-			foreach(var c in GameObject.FindObjectsOfType<Camera>())
-				if(c.isActiveAndEnabled)
-					return c.transform;
-
-			return null;
+			HeadPlacement(camT, out var pos, out var rot);
+			_screen.transform.SetPositionAndRotation(pos, rot);
 		}
 
 		static TMP_FontAsset ResolveFont() {
