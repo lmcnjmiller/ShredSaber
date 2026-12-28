@@ -93,7 +93,7 @@
 			</modifier-container>
 		</tab>
 	</vertical>
-	<vertical horizontal-fit='Unconstrained' pad='1' pad-top='3' child-expand-height='false'>
+	<vertical vertical-fit='PreferredSize' preferred-height='12' horizontal-fit='Unconstrained' pad='1' child-expand-height='false'>
 		<slider-setting value='playDuration' text='Workout length' integer-only='true' min='3' max='120' increment='1' formatter='PlayTimeFormatter' apply-on-change='true' show-buttons='true'
 			hover-hint='How long you want to shred for - remembered between sessions'
 		/>
